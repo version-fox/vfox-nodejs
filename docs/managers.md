@@ -28,8 +28,13 @@ vfox use nodejs@22.14.0
 It finds the nvm, mise, asdf and Homebrew Cellar directories with a
 working `node` in them (including Intel's `/usr/local/Cellar/node`),
 and the winget directory on Windows, each under the plain release
-number the binary reports, so `vfox use 22` keeps working. A release
-found twice links once, and what vfox installed already is skipped. It
+number the binary reports, so `vfox use 22` keeps working. On Linux
+and macOS, nvm installs are searched under `$NVM_DIR/versions/node`,
+`$XDG_CONFIG_HOME/nvm/versions/node`, and `~/.nvm/versions/node`, in that
+order. For mise, the search uses `$MISE_DATA_DIR/installs/node` if set,
+otherwise `$XDG_DATA_HOME/mise/installs/node` if set, otherwise
+`~/.local/share/mise/installs/node`. Empty variables are treated as unset.
+A release found twice links once, and what vfox installed already is skipped. It
 never reports shims, pnpm's global runtime or copies without a
 versioned home (a manual `/usr/local/bin/node`): link those by hand,
 or hand `PATH` to vfox as below.

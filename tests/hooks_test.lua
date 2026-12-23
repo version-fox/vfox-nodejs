@@ -991,6 +991,16 @@ local function with_detect_fs(env, listing, existing, outputs, fn)
             end
             return value
         end
+        -- Keep discovery fixtures independent of managers installed on the test host.
+        if
+            key == "NVM_DIR"
+            or key == "XDG_CONFIG_HOME"
+            or key == "MISE_DATA_DIR"
+            or key == "XDG_DATA_HOME"
+            or key == "ASDF_DATA_DIR"
+        then
+            return nil
+        end
         return saved_getenv(key)
     end
     util.list_dir = function(dir)
@@ -1088,6 +1098,112 @@ test("detect looks in MISE_DATA_DIR and ASDF_DATA_DIR when set", function()
         assert(found[1].path == "/data/mise/installs/node/22.0.0", tostring(found[1].path))
         assert(found[2].path == "/data/asdf/installs/nodejs/22.13.0", tostring(found[2].path))
     end)
+end)
+for _, case in ipairs({
+    { name = "NVM_DIR", env = { NVM_DIR = "/custom nvm" }, root = "/custom nvm/versions/node", source = "nvm" },
+    {
+        name = "XDG_CONFIG_HOME",
+        env = { XDG_CONFIG_HOME = "/custom config" },
+        root = "/custom config/nvm/versions/node",
+        source = "nvm",
+    },
+    {
+        name = "XDG_CONFIG_HOME when NVM_DIR is empty",
+        env = { NVM_DIR = "", XDG_CONFIG_HOME = "/custom config" },
+        root = "/custom config/nvm/versions/node",
+        source = "nvm",
+    },
+    {
+        name = "NVM_DIR matches XDG_CONFIG_HOME",
+        env = { NVM_DIR = "/custom config/nvm", XDG_CONFIG_HOME = "/custom config" },
+        root = "/custom config/nvm/versions/node",
+        source = "nvm",
+    },
+    {
+        name = "explicit NVM_DIR without HOME",
+        env = { NVM_DIR = "/custom nvm", HOME = false },
+        root = "/custom nvm/versions/node",
+        source = "nvm",
+    },
+    {
+        name = "XDG_DATA_HOME",
+        env = { XDG_DATA_HOME = "/custom data" },
+        root = "/custom data/mise/installs/node",
+        source = "mise",
+    },
+    {
+        name = "empty overrides",
+        env = { MISE_DATA_DIR = "", XDG_DATA_HOME = "/custom data" },
+        root = "/custom data/mise/installs/node",
+        source = "mise",
+    },
+}) do
+    test("detect uses " .. case.name, function()
+        RUNTIME = { osType = "linux", archType = "amd64" }
+        if case.env.HOME == nil then
+            case.env.HOME = "/home/u"
+        end
+        local entry = case.source == "nvm" and "v22.1.0" or "22.1.0"
+        local path = case.root .. "/" .. entry
+        local bin = path .. "/bin/node"
+        with_detect_fs(case.env, { [case.root] = { entry } }, { [bin] = true }, {
+            { bin = bin, out = "v22.1.0\n", status = 0 },
+        }, function()
+            local found = PLUGIN:Detect({})
+            assert(#found == 1, "one install, got " .. #found)
+            assert(found[1].path == path, tostring(found[1].path))
+            assert(found[1].version == "22.1.0")
+            assert(found[1].note == case.source)
+        end)
+    end)
+end
+test("detect prefers NVM_DIR and retains other nvm roots, without duplicate releases", function()
+    RUNTIME = { osType = "darwin", archType = "arm64" }
+    local custom, config, legacy = "/nvm/versions/node", "/config/nvm/versions/node", "/home/u/.nvm/versions/node"
+    local listing = { [custom] = { "v22.1.0" }, [config] = { "v22.1.0" }, [legacy] = { "v20.1.0" } }
+    local existing, outputs = {}, {}
+    for root, entries in pairs(listing) do
+        for _, entry in ipairs(entries) do
+            local bin = root .. "/" .. entry .. "/bin/node"
+            existing[bin] = true
+            table.insert(outputs, { bin = bin, out = entry .. "\n", status = 0 })
+        end
+    end
+    with_detect_fs(
+        { HOME = "/home/u", NVM_DIR = "/nvm", XDG_CONFIG_HOME = "/config" },
+        listing,
+        existing,
+        outputs,
+        function()
+            local found = PLUGIN:Detect({})
+            assert(#found == 2, "two distinct releases, got " .. #found)
+            assert(found[1].path == custom .. "/v22.1.0")
+            assert(found[2].path == legacy .. "/v20.1.0")
+        end
+    )
+end)
+test("detect gives MISE_DATA_DIR priority over XDG_DATA_HOME", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    local roots = { "/explicit/installs/node", "/xdg/mise/installs/node", "/home/u/.local/share/mise/installs/node" }
+    local listing, existing, outputs = {}, {}, {}
+    for i, root in ipairs(roots) do
+        local release = "22." .. i .. ".0"
+        local bin = root .. "/" .. release .. "/bin/node"
+        listing[root] = { release }
+        existing[bin] = true
+        table.insert(outputs, { bin = bin, out = "v" .. release .. "\n", status = 0 })
+    end
+    with_detect_fs(
+        { HOME = "/home/u", MISE_DATA_DIR = "/explicit", XDG_DATA_HOME = "/xdg" },
+        listing,
+        existing,
+        outputs,
+        function()
+            local found = PLUGIN:Detect({})
+            assert(#found == 1, "one configured mise root, got " .. #found)
+            assert(found[1].path == roots[1] .. "/22.1.0")
+        end
+    )
 end)
 test("detect keeps the first of two installs of one release", function()
     RUNTIME = { osType = "linux", archType = "amd64" }
