@@ -129,9 +129,12 @@ Detection order in `lib/util.lua`:
 1. `$VFOX_NODEJS_LIBC`: `musl` forces musl, `gnu`/`glibc` forces glibc.
    Useful on exotic userlands and in tests.
 2. `RUNTIME.envType` when a future vfox core provides it (`musl`/`gnu`).
-3. File probes readable from Lua: `/etc/alpine-release`,
-   `/lib`/`/usr/lib`/`/lib64` `ld-musl-*.so.1`. musl wins when both linkers
-   exist (e.g. `gcompat` shims). Non-Linux is never musl.
+3. Skip the remaining probes outside Linux. On Linux, `/etc/alpine-release`
+   selects musl even with `gcompat` installed.
+4. Otherwise, look for `ld-musl-*.so.1` in `/lib`, `/usr/lib` and `/lib64`.
+   If a loader is present, use musl unless `getconf GNU_LIBC_VERSION`
+   succeeds and reports glibc. This keeps the glibc build on systems with
+   `musl-tools` installed. Without a musl loader, use the glibc build.
 
 ```sh
 # Force musl selection (debugging only)

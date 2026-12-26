@@ -150,6 +150,18 @@ test("missing architecture", function()
     end, "architecture")
     assert(state.requests == 0)
 end)
+local function with_util(stubs, fn)
+    local saved = {}
+    for name, value in pairs(stubs) do
+        saved[name] = util[name]
+        util[name] = value
+    end
+    local ok, err = pcall(fn)
+    for name, value in pairs(saved) do
+        util[name] = value
+    end
+    assert(ok, err)
+end
 -- musl libc (Alpine, OpenWrt/ImmortalWrt): the plugin must select the
 -- *-musl tarball instead of the glibc one.
 -- See https://github.com/version-fox/vfox-nodejs/issues/29
@@ -160,6 +172,55 @@ test("is_musl honors RUNTIME.envType", function()
     assert(util.is_musl() == false)
     RUNTIME = { osType = "windows", archType = "amd64" }
     assert(util.is_musl() == false)
+end)
+-- musl-tools installs this loader even on glibc systems (issue #54).
+local function has_musl_loader(path)
+    return path == "/lib/ld-musl-x86_64.so.1"
+end
+test("package linux/amd64 glibc with musl-tools", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    with_util({
+        file_exists = has_musl_loader,
+        capture = function(command)
+            assert(command == "getconf GNU_LIBC_VERSION")
+            return "glibc 2.41\n", 0
+        end,
+    }, function()
+        local filename = "node-v24.21.0-linux-x64.tar.gz"
+        local hash = string.rep("b", 64)
+        state.response = { status_code = 200, body = hash .. "  " .. filename .. "\n" }
+        local result = PLUGIN:PreInstall({ version = "24.21.0" })
+        assert(result.url:sub(-#filename) == filename, result.url)
+        assert(result.sha256 == hash, "checksum missing")
+    end)
+end)
+test("is_musl keeps the loader fallback when getconf cannot confirm glibc", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    for _, probe in ipairs({ {}, { "unknown variable", 1 }, { "glibc 2.41", 1 }, { "musl", 0 } }) do
+        with_util({
+            file_exists = has_musl_loader,
+            capture = function()
+                return probe[1], probe[2]
+            end,
+        }, function()
+            assert(util.is_musl() == true)
+        end)
+    end
+end)
+test("is_musl skips getconf on Alpine and when no musl loader exists", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    for _, alpine in ipairs({ true, false }) do
+        with_util({
+            file_exists = function(path)
+                return alpine and (path == "/etc/alpine-release" or has_musl_loader(path))
+            end,
+            capture = function()
+                error("unexpected getconf")
+            end,
+        }, function()
+            assert(util.is_musl() == alpine)
+        end)
+    end
 end)
 test("package linux/amd64 musl (official)", function()
     RUNTIME = { osType = "linux", archType = "amd64", envType = "musl" }
@@ -228,18 +289,6 @@ test("post_install fails without libstdc++", function()
 end)
 -- PostInstall also runs the unpacked node once: the dynamic loader names any
 -- library that is missing, such as libatomic for the musl builds of 26.8.0+.
-local function with_util(stubs, fn)
-    local saved = {}
-    for name, value in pairs(stubs) do
-        saved[name] = util[name]
-        util[name] = value
-    end
-    local ok, err = pcall(fn)
-    for name, value in pairs(saved) do
-        util[name] = value
-    end
-    assert(ok, err)
-end
 local musl_node = "/vfox/cache/nodejs/v-26.12.0/nodejs-26.12.0/bin/node"
 local loader_error = "Error loading shared library libatomic.so.1: No such file or directory (needed by "
     .. musl_node
