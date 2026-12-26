@@ -88,9 +88,14 @@ The files live in `~/.vfox/cache/nodejs/v-<version>/nodejs-<version>/`, see
 | You type | Selects |
 | --- | --- |
 | `24.21.0`, `v24.21.0` | that release |
+| a name installed or linked exactly as typed (e.g. `22`, `22.23`, `work`) | that exact installed or linked version |
 | `24.21` | the newest installed 24.21.x |
 | `24` | the newest installed 24.x |
 | anything else, such as `lts` or `99` | nothing: `nodejs@lts is not installed` |
+
+Unreleased: release 0.5.6 expands any name that is not a full `X.Y.Z` release
+through the shorthand map first, so a link named `22` or `22.23` next to
+`22.23.3` selects `22.23.3` instead of the link. See [changes.md](changes.md).
 
 "Newest" compares the numbers, so with 22.3.0, 22.9.0 and 22.23.3 installed
 `nodejs@22` selects 22.23.3 and `nodejs@22.3` selects 22.3.0. A shorthand has

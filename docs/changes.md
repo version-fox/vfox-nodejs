@@ -6,6 +6,16 @@ What changed in each release, as a user notices it. GitHub's
 [release pages](https://github.com/version-fox/vfox-nodejs/releases) list the
 pull requests.
 
+## Unreleased
+
+- `vfox use` keeps a name that is installed or linked exactly as typed, even
+  when it is also a shorthand prefix of another installed release (for example,
+  a link named `22` or `22.23` next to `22.23.3`). Release 0.5.6 expanded any
+  non-semver name through the shorthand map, so `vfox use nodejs@22` selected
+  `22.23.3` instead of the linked `22`. See [versions.md](versions.md#using)
+  ([#60](https://github.com/version-fox/vfox-nodejs/issues/60),
+  [#63](https://github.com/version-fox/vfox-nodejs/pull/63)).
+
 ## 0.5.6 (2026-11-10)
 
 - `.nvmrc` and `.node-version` switch back to the global release when you leave
