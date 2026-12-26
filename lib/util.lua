@@ -62,8 +62,7 @@ end
 
 --- Detect musl libc on Linux (Alpine, OpenWrt/ImmortalWrt, ...).
 --- Order: explicit $VFOX_NODEJS_LIBC override, future RUNTIME.envType,
---- then well-known linker/marker files. musl wins when both linkers exist
---- (e.g. gcompat shims on Alpine). Non-Linux is never musl.
+--- then on Linux the Alpine marker, followed by the musl loader and getconf.
 --- See https://github.com/version-fox/vfox-nodejs/issues/29
 function UTIL.is_musl()
     local override = os.getenv("VFOX_NODEJS_LIBC")
@@ -96,6 +95,13 @@ function UTIL.is_musl()
     }
     for _, p in ipairs(musl_paths) do
         if UTIL.file_exists(p) then
+            -- musl-tools also installs a musl loader on glibc systems.
+            -- A toolchain earlier in PATH may use a different libc from the host.
+            local output, status = UTIL.capture("/usr/bin/getconf GNU_LIBC_VERSION")
+            -- capture combines stderr with stdout, so loader warnings may come first.
+            if status == 0 and output and ("\n" .. output):match("\nglibc%s") then
+                return false
+            end
             return true
         end
     end
