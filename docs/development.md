@@ -147,8 +147,9 @@ a request: what the plugin learned from the index over the built-in
 - `latest_installed`: the newest of `ctx.getInstalledVersions()` that starts with
   the prefix (`util.newest_matching`, compared as numbers part by part). If none
   does, it does what `latest_available` does.
-- `latest_available`: the newest of `Available` that starts with the prefix, or
-  the query itself.
+- `latest_available`: use a full release directly. For a prefix, use the
+  newest match from `Available`. If the request fails, use the newest matching
+  installed release. If no release matches, return the query.
 
 `vfox` then selects the answer if it is installed. User-facing rules and
 examples are in [nvmrc.md](nvmrc.md) and [lts.md](lts.md).
@@ -318,8 +319,8 @@ have no package. For the musl table run the same program against
   ([version-fox/vfox#745](https://github.com/version-fox/vfox/issues/745),
   fixed by [version-fox/vfox#748](https://github.com/version-fox/vfox/pull/748)),
   tracked here as [#46](https://github.com/version-fox/vfox-nodejs/issues/46).
-- `latest_available` downloads `index.json` at every prompt in a directory with a
-  legacy file.
+- `latest_available` can fetch `index.json` at every prompt for a legacy file
+  that names a prefix or an LTS line.
 - UTF-32, and UTF-16 without a byte order mark, are not decoded.
 - The unofficial site is not covered by `VFOX_NODEJS_MIRROR`.
 - macOS has no e2e job.

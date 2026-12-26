@@ -546,6 +546,18 @@ test("legacy latest_available takes the newest matching release", function()
     assert(legacy_version("22.x", "latest_available") == "22.23.3")
     assert(legacy_version("18", "latest_available") == "18")
 end)
+test("legacy latest_available exact releases need no index", function()
+    state.request_error = "offline"
+    assert(legacy_version("v22.23.3", "latest_available", { "24.21.0" }) == "22.23.3")
+    assert(state.requests == 0, "an exact release should not fetch the index")
+end)
+test("legacy latest_available falls back to matching installed releases when offline", function()
+    state.request_error = "offline"
+    local installed = { "24.21.0", "22.9.0", "22.23.3" }
+    assert(legacy_version("22.x", "latest_available", installed) == "22.23.3")
+    assert(legacy_version("lts/jod", "latest_available", installed) == "22.23.3")
+    assert(legacy_version("20", "latest_available", installed) == "20")
+end)
 -- `lts` and `lts/*` are the highest line of the codename table, offline.
 test("legacy bare lts is the newest line of the table", function()
     for _, text in ipairs({ "lts", "lts/*", "LTS/*" }) do
