@@ -123,7 +123,7 @@ vfox config legacyVersionFile.strategy latest_installed
 | Strategy | What happens with the text |
 | --- | --- |
 | `specified` (the default) | It is used as the version. Only a full release number (`22.23.3`) selects something, as vfox looks for an installed release of exactly that name. No network |
-| `latest_installed` | The newest installed release that starts with the text is selected. A full release number needs no index request. If no installed release matches a prefix or an LTS line, the plugin uses the index as `latest_available` does |
+| `latest_installed` | The newest installed release that starts with the text is selected. A full release number needs no index request. If no installed release matches a prefix or an LTS line, the plugin uses the index as `latest_available` does. Unreleased: release 0.5.6 also asks the index for a full release that is not installed |
 | `latest_available` | A full release number is used directly. For a prefix or LTS line, the plugin tries the index and falls back to the newest installed match if the request fails. Unreleased: release 0.5.6 always asks the index for a full release, and a failed request has no fallback |
 
 Pick `latest_installed` if the files of your projects say `22`, `lts/jod` or

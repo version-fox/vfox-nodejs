@@ -81,7 +81,7 @@ vfox config legacyVersionFile.strategy latest_installed
 | 策略 | 文本会怎样处理 |
 | --- | --- |
 | `specified`（默认） | 文本直接当作版本使用。只有写全的版本号（`22.23.3`）才会选中版本，因为 vfox 查找的是名字与之完全一致的已安装版本。不联网 |
-| `latest_installed` | 选中最新的以该文本开头的已安装版本。完整版本号无需查询索引。只有在版本前缀或 LTS 版本线没有已安装的匹配版本时，才会像 `latest_available` 那样查询索引 |
+| `latest_installed` | 选中最新的以该文本开头的已安装版本。完整版本号无需查询索引。只有在版本前缀或 LTS 版本线没有已安装的匹配版本时，才会像 `latest_available` 那样查询索引。未发布：0.5.6 遇到没有安装的完整版本号也会查询索引 |
 | `latest_available` | 直接使用完整版本号。版本前缀或 LTS 版本线会查询索引，请求失败时选用最新的已安装匹配版本。未发布：0.5.6 遇到完整版本号也会查询索引，且请求失败时没有回退 |
 
 项目里的文件写的是 `22`、`lts/jod` 或 `lts/*` 时，选 `latest_installed`；写的是 `22.23.3` 时，保持 `specified`。在 `latest_available` 下，如果文件指定的是版本前缀或 LTS 版本线，提示符可能需要等待索引请求。
