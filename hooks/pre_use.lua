@@ -22,7 +22,7 @@ function PLUGIN:PreUse(ctx)
 
     local shorthands = util.calculate_shorthand(ctx.installedSdks)
 
-    if not util.is_semver_simple(version) then
+    if not util.is_semver_simple(version) and (ctx.installedSdks or {})[version] == nil then
         version = shorthands[version]
     end
 
