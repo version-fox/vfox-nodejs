@@ -551,6 +551,11 @@ test("legacy latest_available exact releases need no index", function()
     assert(legacy_version("v22.23.3", "latest_available", { "24.21.0" }) == "22.23.3")
     assert(state.requests == 0, "an exact release should not fetch the index")
 end)
+test("legacy latest_installed exact releases need no index without an installed match", function()
+    state.request_error = "offline"
+    assert(legacy_version("18.20.8", "latest_installed", { "24.21.0" }) == "18.20.8")
+    assert(state.requests == 0, "an exact release should not fetch the index")
+end)
 test("legacy latest_available falls back to matching installed releases when offline", function()
     state.request_error = "offline"
     local installed = { "24.21.0", "22.9.0", "22.23.3" }

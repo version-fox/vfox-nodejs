@@ -81,8 +81,8 @@ vfox config legacyVersionFile.strategy latest_installed
 | 策略 | 文本会怎样处理 |
 | --- | --- |
 | `specified`（默认） | 文本直接当作版本使用。只有写全的版本号（`22.23.3`）才会选中版本，因为 vfox 查找的是名字与之完全一致的已安装版本。不联网 |
-| `latest_installed` | 选中最新的以该文本开头的已安装版本。不联网，只有在没有任何已安装版本匹配时才例外：这时插件会像 `latest_available` 那样去查索引，查到的版本只有已经安装才算数 |
-| `latest_available` | 直接使用完整版本号。版本前缀或 LTS 版本线会查询索引，请求失败时选用最新的已安装匹配版本 |
+| `latest_installed` | 选中最新的以该文本开头的已安装版本。完整版本号无需查询索引。只有在版本前缀或 LTS 版本线没有已安装的匹配版本时，才会像 `latest_available` 那样查询索引 |
+| `latest_available` | 直接使用完整版本号。版本前缀或 LTS 版本线会查询索引，请求失败时选用最新的已安装匹配版本。未发布：0.5.6 遇到完整版本号也会查询索引，且请求失败时没有回退 |
 
 项目里的文件写的是 `22`、`lts/jod` 或 `lts/*` 时，选 `latest_installed`；写的是 `22.23.3` 时，保持 `specified`。在 `latest_available` 下，如果文件指定的是版本前缀或 LTS 版本线，提示符可能需要等待索引请求。
 
@@ -105,7 +105,7 @@ vfox config legacyVersionFile.strategy latest_installed
 | `lts/*`、`lts` | 无 | 26.13.0 | 26.13.0 |
 | `18.20.8` 或任何没有安装的版本 | 无 | 无 | 无 |
 
-索引可用时，`latest_available` 只在索引中的最新匹配版本已安装时才选中它。请求失败时，则选用最新的已安装匹配版本。希望在线时也优先使用已安装版本，请用 `latest_installed`。
+索引可用时，`latest_available` 只在索引中的最新匹配版本已安装时才选中它。请求失败时，则选用最新的已安装匹配版本。未发布：0.5.6 在索引请求失败时会报错。希望在线时也优先使用已安装版本，请用 `latest_installed`。
 
 `lts` 和 `lts/*` 指最新的 LTS 版本线。在 `specified` 和 `latest_installed` 下，指的是插件认识的最新的版本线（撰写本文时为 26）；在 `latest_available` 下，指的是索引里带有任意代号的最新版本。插件如何认识版本线，以及 Node.js 把一条新版本线升为 LTS 时会发生什么，见 [lts.md](lts.md)。
 
