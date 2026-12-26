@@ -182,7 +182,7 @@ test("package linux/amd64 glibc with musl-tools", function()
     with_util({
         file_exists = has_musl_loader,
         capture = function(command)
-            assert(command == "getconf GNU_LIBC_VERSION")
+            assert(command == "/usr/bin/getconf GNU_LIBC_VERSION")
             return "glibc 2.41\n", 0
         end,
     }, function()
@@ -194,9 +194,41 @@ test("package linux/amd64 glibc with musl-tools", function()
         assert(result.sha256 == hash, "checksum missing")
     end)
 end)
+test("is_musl ignores a glibc getconf earlier in PATH on musl", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    with_util({
+        file_exists = has_musl_loader,
+        capture = function(command)
+            if command == "getconf GNU_LIBC_VERSION" then
+                return "glibc 2.44\n", 0
+            end
+            assert(command == "/usr/bin/getconf GNU_LIBC_VERSION")
+            return "getconf: GNU_LIBC_VERSION: unknown variable\n", 1
+        end,
+    }, function()
+        assert(util.is_musl() == true)
+    end)
+end)
+test("is_musl reads the glibc answer after a loader warning", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    with_util({
+        file_exists = has_musl_loader,
+        capture = function()
+            return "ERROR: ld.so: object from LD_PRELOAD cannot be preloaded: ignored.\nglibc 2.41\n", 0
+        end,
+    }, function()
+        assert(util.is_musl() == false)
+    end)
+end)
 test("is_musl keeps the loader fallback when getconf cannot confirm glibc", function()
     RUNTIME = { osType = "linux", archType = "amd64" }
-    for _, probe in ipairs({ {}, { "unknown variable", 1 }, { "glibc 2.41", 1 }, { "musl", 0 } }) do
+    for _, probe in ipairs({
+        {},
+        { "unknown variable", 1 },
+        { "glibc 2.41", 1 },
+        { "musl", 0 },
+        { "warning: glibc 2.41 not found\n", 0 },
+    }) do
         with_util({
             file_exists = has_musl_loader,
             capture = function()

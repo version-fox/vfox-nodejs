@@ -96,8 +96,10 @@ function UTIL.is_musl()
     for _, p in ipairs(musl_paths) do
         if UTIL.file_exists(p) then
             -- musl-tools also installs a musl loader on glibc systems.
-            local output, status = UTIL.capture("getconf GNU_LIBC_VERSION")
-            if status == 0 and output and output:match("^glibc%s") then
+            -- A toolchain earlier in PATH may use a different libc from the host.
+            local output, status = UTIL.capture("/usr/bin/getconf GNU_LIBC_VERSION")
+            -- capture combines stderr with stdout, so loader warnings may come first.
+            if status == 0 and output and ("\n" .. output):match("\nglibc%s") then
                 return false
             end
             return true

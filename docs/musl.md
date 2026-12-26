@@ -132,9 +132,13 @@ Detection order in `lib/util.lua`:
 3. Skip the remaining probes outside Linux. On Linux, `/etc/alpine-release`
    selects musl even with `gcompat` installed.
 4. Otherwise, look for `ld-musl-*.so.1` in `/lib`, `/usr/lib` and `/lib64`.
-   If a loader is present, use musl unless `getconf GNU_LIBC_VERSION`
-   succeeds and reports glibc. This keeps the glibc build on systems with
-   `musl-tools` installed. Without a musl loader, use the glibc build.
+   If a loader is present, use musl unless `/usr/bin/getconf GNU_LIBC_VERSION`
+   succeeds and reports glibc. A different `getconf` earlier in `PATH` is
+   ignored. Without a musl loader, use the glibc build.
+
+Unreleased: release 0.5.6 selects the musl build whenever it finds a musl
+loader in step 4, even on a glibc system with `musl-tools` installed.
+See [changes.md](changes.md).
 
 ```sh
 # Force musl selection (debugging only)

@@ -87,7 +87,9 @@ Error relocating /root/.vfox/cache/nodejs/v-26.12.0/nodejs-26.12.0/bin/node: __a
 1. `$VFOX_NODEJS_LIBC`：`musl` 强制使用 musl，`gnu`/`glibc` 强制使用 glibc。适合非常规的用户空间环境和测试。
 2. vfox 核心将来如果提供 `RUNTIME.envType`，就用它（`musl`/`gnu`）。
 3. 非 Linux 系统跳过后续检测。在 Linux 上，如果存在 `/etc/alpine-release`，即使安装了 `gcompat` 也使用 musl。
-4. 否则，在 `/lib`、`/usr/lib` 和 `/lib64` 下查找 `ld-musl-*.so.1`。找到加载器时，只有 `getconf GNU_LIBC_VERSION` 执行成功且报告 glibc 才使用 glibc，其余情况使用 musl。这样，安装了 `musl-tools` 的 glibc 系统仍然使用 glibc 版本。没有找到 musl 加载器时使用 glibc 版本。
+4. 否则，在 `/lib`、`/usr/lib` 和 `/lib64` 下查找 `ld-musl-*.so.1`。找到加载器时，只有 `/usr/bin/getconf GNU_LIBC_VERSION` 执行成功且报告 glibc 才使用 glibc，其余情况使用 musl。即使 `PATH` 中有其他 `getconf` 排在前面，也不会调用它。没有找到 musl 加载器时使用 glibc 版本。
+
+未发布：0.5.6 在第 4 步只要找到 musl 加载器就会选择 musl 构建，即使是在安装了 `musl-tools` 的 glibc 系统上。见 [changes.md](changes.md)。
 
 ```sh
 # 强制选择 musl（仅用于调试）
