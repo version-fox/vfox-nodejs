@@ -622,14 +622,27 @@ function UTIL.detect_roots()
         end
     else
         local home = UTIL.home_dir()
+        local nvm_dir = os.getenv("NVM_DIR")
+        if nvm_dir ~= nil and nvm_dir ~= "" then
+            add(nvm_dir .. "/versions/node", "nvm")
+        end
+        local xdg_config = os.getenv("XDG_CONFIG_HOME")
+        if xdg_config ~= nil and xdg_config ~= "" then
+            add(xdg_config .. "/nvm/versions/node", "nvm")
+        end
         if home ~= nil then
             add(home .. "/.nvm/versions/node", "nvm")
-            local mise_data = os.getenv("MISE_DATA_DIR")
-            if mise_data ~= nil and mise_data ~= "" then
-                add(mise_data .. "/installs/node", "mise")
-            else
-                add(home .. "/.local/share/mise/installs/node", "mise")
-            end
+        end
+        local mise_data = os.getenv("MISE_DATA_DIR")
+        local xdg_data = os.getenv("XDG_DATA_HOME")
+        if mise_data ~= nil and mise_data ~= "" then
+            add(mise_data .. "/installs/node", "mise")
+        elseif xdg_data ~= nil and xdg_data ~= "" then
+            add(xdg_data .. "/mise/installs/node", "mise")
+        elseif home ~= nil then
+            add(home .. "/.local/share/mise/installs/node", "mise")
+        end
+        if home ~= nil then
             local asdf_data = os.getenv("ASDF_DATA_DIR")
             if asdf_data ~= nil and asdf_data ~= "" then
                 add(asdf_data .. "/installs/nodejs", "asdf")
