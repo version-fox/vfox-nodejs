@@ -918,6 +918,21 @@ test("pre_use stays quiet when vfox comes first", function()
     end)
     assert(#printed == 0, tostring(printed[1]))
 end)
+test("pre_use keeps an exact installed name that is also a prefix of another release", function()
+    RUNTIME = { osType = "linux", archType = "amd64", version = "1.1.1" }
+    local with_major_link = {
+        ["22.23.3"] = { version = "22.23.3" },
+        ["22"] = { version = "22" },
+    }
+    assert(PLUGIN:PreUse({ version = "22", installedSdks = with_major_link }).version == "22")
+    assert(PLUGIN:PreUse({ version = "22.23", installedSdks = with_major_link }).version == "22.23.3")
+
+    local with_minor_link = {
+        ["22.23.3"] = { version = "22.23.3" },
+        ["22.23"] = { version = "22.23" },
+    }
+    assert(PLUGIN:PreUse({ version = "22.23", installedSdks = with_minor_link }).version == "22.23")
+end)
 test("shadowing_node follows vfox's PATH split", function()
     RUNTIME = { osType = "linux", archType = "amd64" }
     local existing = { ["/opt/node/bin/node"] = true }

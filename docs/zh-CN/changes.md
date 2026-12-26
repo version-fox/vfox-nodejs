@@ -6,6 +6,7 @@
 
 ## 未发布
 
+- `vfox use` 会原样保留与已安装或已链接条目完全一致的名称，即使它同时也是另一个已安装版本的简写前缀（例如与 `22.23.3` 并存的名为 `22` 或 `22.23` 的链接）。0.5.6 会把所有非完整 semver 的名称都经过简写映射展开，所以 `vfox use nodejs@22` 会选中 `22.23.3`，而不是链接的 `22`。见 [versions.md](versions.md#使用)（[#60](https://github.com/version-fox/vfox-nodejs/issues/60)，[#63](https://github.com/version-fox/vfox-nodejs/pull/63)）。
 - `.nvmrc` 和 `.node-version` 中的完整版本号无需查询索引。查询版本前缀或 LTS 版本线时，如果索引请求失败，插件会选用最新的已安装匹配版本。见 [nvmrc.md](nvmrc.md)（[#59](https://github.com/version-fox/vfox-nodejs/issues/59)）。
 
 ## 0.5.6（2026-11-10）

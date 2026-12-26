@@ -153,9 +153,9 @@ See [docs/development.md](docs/development.md) for how the plugin works and how
 to change it, [docs/e2e.md](docs/e2e.md) for the container tests, and
 [docs/changes.md](docs/changes.md) for what changed in each release.
 
-Behavior on `main` that is newer than the latest release is marked
-"Unreleased" in the documentation. See [docs/changes.md](docs/changes.md)
-for those changes and [docs/source-build.md](docs/source-build.md) to try them.
+Behavior on `main` that is newer than the latest release is marked "Unreleased"
+in the documentation. See [docs/changes.md](docs/changes.md) for those changes
+and [docs/source-build.md](docs/source-build.md) to try them.
 
 ## Releasing this plugin
 
