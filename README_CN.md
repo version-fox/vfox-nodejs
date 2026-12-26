@@ -100,6 +100,8 @@ pnpm 作为包管理器，可以和这个插件并存。不过 pnpm 自己安装
 
 插件怎样工作、怎样修改，见 [docs/zh-CN/development.md](docs/zh-CN/development.md)；容器测试见 [docs/zh-CN/e2e.md](docs/zh-CN/e2e.md)；每个版本改了什么，见 [docs/zh-CN/changes.md](docs/zh-CN/changes.md)。
 
+仅在 `main` 上可用、尚未进入最新发布版的行为，在文档中标为“未发布”。这些变化见 [docs/zh-CN/changes.md](docs/zh-CN/changes.md)，想直接试用请参阅 [docs/zh-CN/source-build.md](docs/zh-CN/source-build.md)。
+
 ## 发布这个插件
 
 维护者在默认分支上执行 **Actions → Plugin → Run workflow**，填入不带 `v` 前缀的稳定版插件版本号即可发布。共享工作流会更新 `metadata.lua`，创建版本提交和标签，并把 ZIP 包和 manifest 发布到本仓库；不需要在本地打标签，也不需要额外的发布令牌。PR 只运行检查，PR 标题不再触发发布。
