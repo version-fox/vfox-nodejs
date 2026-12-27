@@ -1060,14 +1060,17 @@ test("metadata declares shadowHints for known managers", function()
     PLUGIN = {}
     dofile("metadata.lua")
     local hints = PLUGIN.shadowHints
-    assert(hints ~= nil and #hints >= 6, "shadowHints must cover pnpm, mise, asdf, nvm, homebrew and winget")
+    PLUGIN = saved_plugin
+    assert(hints ~= nil, "missing shadowHints")
     local want = {
         pnpm = { command = "pnpm remove %-g node", url = "docs/pnpm%.md" },
         mise = { command = "mise unuse %-g node", url = "docs/managers%.md#mise" },
         asdf = { command = "asdf uninstall nodejs", url = "docs/managers%.md#asdf" },
         nvm = { command = "nvm deactivate", url = "docs/managers%.md#nvm" },
-        homebrew = { command = "brew unlink node", url = "docs/managers%.md#homebrew" },
-        nodejs = { command = "winget uninstall", url = "docs/managers%.md#winget" },
+        scoop = { command = "scoop uninstall nodejs", url = "docs/managers%.md#scoop" },
+        ["homebrew/bin/"] = { command = "brew unlink node", url = "docs/managers%.md#homebrew" },
+        ["/opt/node@"] = { command = "PATH", url = "docs/managers%.md#homebrew" },
+        ["\\program files\\nodejs\\"] = { command = "winget uninstall", url = "docs/managers%.md#winget" },
     }
     local seen = {}
     for _, hint in ipairs(hints) do
@@ -1084,7 +1087,38 @@ test("metadata declares shadowHints for known managers", function()
     for key in pairs(want) do
         assert(seen[key], "shadowHints must match " .. key)
     end
+end)
+test("only the matching manager suggests how to stop shadowing node", function()
+    local saved_plugin = PLUGIN
+    dofile("metadata.lua")
+    local hints = PLUGIN.shadowHints
     PLUGIN = saved_plugin
+
+    -- vfox prints every case-insensitive substring match.
+    local function check(path, command)
+        local message
+        for _, hint in ipairs(hints) do
+            if path:lower():find(hint.match:lower(), 1, true) then
+                assert(not message, "multiple hints for " .. path)
+                message = hint.message
+            end
+        end
+        if command then
+            assert(message and message:find(command, 1, true), "wrong hint for " .. path)
+        else
+            assert(not message, "unexpected hint for " .. path)
+        end
+    end
+
+    check("/usr/local/nodejs/bin/node")
+    check("/home/u/.nvm/versions/node/v22.14.0/bin/node", "nvm deactivate")
+    check([[C:\nvm4w\nodejs\node.exe]], "nvm off")
+    check([[C:\Users\u\scoop\apps\nodejs\current\node.exe]], "scoop uninstall nodejs")
+    check([[C:\Users\u\scoop\apps\nodejs-lts\current\node.exe]], "scoop uninstall nodejs-lts")
+    check([[C:\Program Files\nodejs\node.exe]], "OpenJS.NodeJS.LTS")
+    check("/opt/homebrew/bin/node", "brew unlink node")
+    check("/opt/homebrew/opt/node@22/bin/node", "opt/node@")
+    check("/usr/local/opt/node@24/bin/node", "opt/node@")
 end)
 -- Detect lists the installs of nvm, mise, asdf, Homebrew and winget, so
 -- that `vfox link --detect nodejs` can link them. Shims are never listed.

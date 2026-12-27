@@ -4,7 +4,7 @@
 
 pnpm 单独有一页（[pnpm.md](pnpm.md)）：`pnpm runtime set node -g` 会在
 `$PNPM_HOME/bin` 里放进第二个 `node`。这一页处理同样的问题，只是换成
-vfox 旁边常见的其他管理器：mise、asdf、nvm、Homebrew，以及 winget
+vfox 旁边常见的其他管理器：mise、asdf、nvm、Scoop、Homebrew，以及 winget
 （官方安装程序把 `node` 装在和 winget 同一个地方）。
 
 现象总是一样的：`vfox use nodejs@<version>` 打印 `Now using`，
@@ -111,6 +111,10 @@ vfox use nodejs@22.13.0
 
 ## nvm
 
+[nvm for Windows](https://github.com/coreybutler/nvm-windows/tree/1.2.2)
+使用 `C:\nvm4w\nodejs` 这样的符号链接。运行 `nvm off` 可以停用它，
+运行 `nvm on` 可以重新启用。下面的 Shell 命令适用于 nvm-sh。
+
 nvm（nvm-sh）把版本放在 `~/.nvm/versions/node/v<version>/`，比如
 `~/.nvm/versions/node/v22.14.0/bin/node`，`nvm use` 会把那个 `bin/`
 放到 `PATH` 最前面，所以它的 `node` 会胜出。用 `nvm which current`
@@ -135,6 +139,13 @@ vfox link nodejs@22.14.0 ~/.nvm/versions/node/v22.14.0
 vfox use nodejs@22.14.0
 ```
 
+## Scoop
+
+用 `scoop list` 查看哪个应用提供了 `node`。要让 vfox 接管，按安装的
+应用名运行 `scoop uninstall nodejs` 或 `scoop uninstall nodejs-lts`。
+要保留它，用 `vfox link` 链接具体的版本目录（路 B）。
+见 [Scoop 命令](https://github.com/ScoopInstaller/Scoop/wiki/Commands)。
+
 ## Homebrew
 
 Homebrew 把 `node` 链接到它的 prefix 下：Apple silicon 是
@@ -142,7 +153,12 @@ Homebrew 把 `node` 链接到它的 prefix 下：Apple silicon 是
 是 `/home/linuxbrew/.linuxbrew/bin/node`。`PATH` 里排在最前面的那个
 `node` 会真正运行（`which -a node`）。
 
-想让 vfox 接管 `node`，同时保留已下载的包，执行：
+[`node@22`](https://formulae.brew.sh/formula/node@22) 这类带版本号的
+配方默认不会链接到 Homebrew 的公共目录。如果手动配置过 `PATH`，
+请从 Shell 启动文件中去掉以 `opt/node@22/bin` 结尾的目录，再打开
+新 Shell。Apple 芯片和 Intel 芯片的 Mac 都适用。
+
+对不带版本号的 `node` 配方，下面的命令会取消链接并保留安装包（路 A）。
 
 ```sh
 brew unlink node
@@ -163,6 +179,10 @@ vfox use nodejs@24.5.0
 ```
 
 ## winget 和官方安装程序
+
+未发布。现在只有路径包含 `\Program Files\nodejs\` 才显示 winget 提示。
+0.5.6 只要路径包含 `nodejs` 就会显示这条提示，在 Linux 和 macOS 上
+也一样。见 [changes.md](changes.md)。
 
 winget 实际运行的是官方 MSI，整机安装到 `C:\Program Files\nodejs\`，
 比如 `C:\Program Files\nodejs\node.exe`，并把这个目录追加到系统

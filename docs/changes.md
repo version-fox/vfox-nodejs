@@ -25,6 +25,11 @@ pull requests.
   request. If an index request for a prefix or LTS line fails, the plugin uses
   the newest installed match. See [nvmrc.md](nvmrc.md#the-strategy-decides)
   ([#59](https://github.com/version-fox/vfox-nodejs/issues/59)).
+- When another `node` comes first in `PATH`, the plugin now covers Scoop,
+  nvm for Windows and versioned Homebrew formulae. A directory named
+  `nodejs` alone no longer triggers a winget hint. See
+  [managers.md](managers.md)
+  ([#58](https://github.com/version-fox/vfox-nodejs/issues/58)).
 
 ## 0.5.6 (2026-11-10)
 
