@@ -80,8 +80,14 @@ instead of the global one. Official reference:
 [uninstall](https://mise.jdx.dev/cli/uninstall.html) and
 [unuse](https://mise.jdx.dev/cli/unuse.html).
 
-Or link one real install (road B); never the shims directory.
-`vfox link --detect nodejs` finds these itself:
+Or link one real install (road B). Avoid the shims directory.
+`vfox link --detect nodejs` looks for full release directories such as
+`22.14.0` under mise. It skips aliases
+such as `22`, `22.14`, `latest` and `lts-jod` that mise can move.
+
+Unreleased: release 0.5.6 can link an alias, so installing another release
+with mise can change which `node` a linked version runs. To link a release
+by hand, use its full directory name:
 
 ```sh
 mise ls node

@@ -71,8 +71,9 @@ mise uninstall --all node
 配置。官方文档：[uninstall](https://mise.jdx.dev/cli/uninstall.html)
 和 [unuse](https://mise.jdx.dev/cli/unuse.html)。
 
-也可以链一个真实安装（路 B），不要链 shim 目录。
-`vfox link --detect nodejs` 自己会找到这些：
+也可以链一个真实安装（路 B），不要链 shim 目录。`vfox link --detect nodejs` 在 mise 下查找以完整版本号命名的目录，如 `22.14.0`，跳过 `22`、`22.14`、`latest` 和 `lts-jod` 等指向可能变化的别名。
+
+未发布：0.5.6 可能会链到别名，因此用 mise 安装另一个版本后，已链接的版本运行的 `node` 也可能改变。手动链接时，请使用完整版本号对应的目录：
 
 ```sh
 mise ls node

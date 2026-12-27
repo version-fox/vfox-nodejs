@@ -15,6 +15,10 @@ pull requests.
   `22.23.3` instead of the linked `22`. See [versions.md](versions.md#using)
   ([#60](https://github.com/version-fox/vfox-nodejs/issues/60),
   [#63](https://github.com/version-fox/vfox-nodejs/pull/63)).
+- `vfox link --detect nodejs` now links the full release directory in mise.
+  A new link to `22.14.0` keeps running that version when mise moves its
+  `22` alias to `22.15.0`. See [managers.md](managers.md#mise)
+  ([#55](https://github.com/version-fox/vfox-nodejs/issues/55)).
 
 ## 0.5.6 (2026-11-10)
 
