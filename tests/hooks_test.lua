@@ -1201,6 +1201,23 @@ test("detect finds the installs of nvm, mise, asdf and homebrew", function()
         end
     end)
 end)
+test("detect links the mise release even when its aliases come first", function()
+    RUNTIME = { osType = "linux", archType = "amd64" }
+    local mise = "/data/mise/installs/node"
+    local names = { "22", "22.14", "latest", "lts-jod", "22.14.0" }
+    local existing, outputs = {}, {}
+    for _, name in ipairs(names) do
+        local node = mise .. "/" .. name .. "/bin/node"
+        existing[node] = true
+        table.insert(outputs, { bin = node, out = "v22.14.0\n", status = 0 })
+    end
+    local env = { HOME = "/home/u", MISE_DATA_DIR = "/data/mise" }
+    with_detect_fs(env, { [mise] = names }, existing, outputs, function()
+        local found = PLUGIN:Detect({})
+        assert(#found == 1, "one entry, got " .. #found)
+        assert(found[1].path == mise .. "/22.14.0", tostring(found[1].path))
+    end)
+end)
 test("detect looks in MISE_DATA_DIR and ASDF_DATA_DIR when set", function()
     RUNTIME = { osType = "linux", archType = "amd64" }
     local function bin(dir)
@@ -1258,15 +1275,17 @@ test("detect finds mise, nvm and winget installs on windows", function()
     local localappdata, appdata, program_files =
         "C:\\Users\\u\\AppData\\Local", "C:\\Users\\u\\AppData\\Roaming", "C:\\Program Files"
     local listing = {
-        [localappdata .. "\\mise\\installs\\node"] = { "22.0.0", "empty" },
+        [localappdata .. "\\mise\\installs\\node"] = { "22", "22.0.0", "empty" },
         [appdata .. "\\nvm"] = { "v20.19.0" },
     }
     local existing = {
+        [localappdata .. "\\mise\\installs\\node\\22\\bin\\node.exe"] = true,
         [localappdata .. "\\mise\\installs\\node\\22.0.0\\bin\\node.exe"] = true,
         [appdata .. "\\nvm\\v20.19.0\\node.exe"] = true,
         [program_files .. "\\nodejs\\node.exe"] = true,
     }
     local outputs = {
+        { bin = localappdata .. "\\mise\\installs\\node\\22\\bin\\node.exe", out = "v22.0.0\r\n", status = 0 },
         { bin = localappdata .. "\\mise\\installs\\node\\22.0.0\\bin\\node.exe", out = "v22.0.0\r\n", status = 0 },
         { bin = appdata .. "\\nvm\\v20.19.0\\node.exe", out = "v20.19.0\r\n", status = 0 },
         { bin = program_files .. "\\nodejs\\node.exe", out = "v24.5.0\r\n", status = 0 },

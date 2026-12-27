@@ -29,6 +29,10 @@ pull requests.
   request. If an index request for a prefix or LTS line fails, the plugin uses
   the newest installed match. See [nvmrc.md](nvmrc.md#the-strategy-decides)
   ([#59](https://github.com/version-fox/vfox-nodejs/issues/59)).
+- `vfox link --detect nodejs` now links the full release directory in mise.
+  A new link to `22.14.0` keeps running that version when mise moves its
+  `22` alias to `22.15.0`. See [managers.md](managers.md#mise)
+  ([#55](https://github.com/version-fox/vfox-nodejs/issues/55)).
 
 ## 0.5.6 (2026-11-10)
 

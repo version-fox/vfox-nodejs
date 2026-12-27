@@ -719,7 +719,10 @@ function UTIL.detect_nodejs()
     for _, root in ipairs(UTIL.detect_roots()) do
         local sep = windows and "\\" or "/"
         for _, name in ipairs(UTIL.list_dir(root.dir)) do
-            consider(root.dir .. sep .. name, root.source)
+            -- mise moves aliases like 22 and latest when a newer release is installed.
+            if root.source ~= "mise" or UTIL.is_semver_simple(name) then
+                consider(root.dir .. sep .. name, root.source)
+            end
         end
     end
     if windows then
