@@ -1067,7 +1067,7 @@ test("metadata declares shadowHints for known managers", function()
         mise = { command = "mise unuse %-g node", url = "docs/managers%.md#mise" },
         asdf = { command = "asdf uninstall nodejs", url = "docs/managers%.md#asdf" },
         nvm = { command = "nvm deactivate", url = "docs/managers%.md#nvm" },
-        scoop = { command = "scoop uninstall nodejs", url = "docs/managers%.md#scoop" },
+        ["\\scoop\\apps\\nodejs"] = { command = "scoop uninstall", url = "docs/managers%.md#scoop" },
         ["homebrew/bin/"] = { command = "brew unlink node", url = "docs/managers%.md#homebrew" },
         ["/opt/node@"] = { command = "PATH", url = "docs/managers%.md#homebrew" },
         ["\\program files\\nodejs\\"] = { command = "winget uninstall", url = "docs/managers%.md#winget" },
@@ -1113,9 +1113,14 @@ test("only the matching manager suggests how to stop shadowing node", function()
     check("/usr/local/nodejs/bin/node")
     check("/home/u/.nvm/versions/node/v22.14.0/bin/node", "nvm deactivate")
     check([[C:\nvm4w\nodejs\node.exe]], "nvm off")
-    check([[C:\Users\u\scoop\apps\nodejs\current\node.exe]], "scoop uninstall nodejs")
-    check([[C:\Users\u\scoop\apps\nodejs-lts\current\node.exe]], "scoop uninstall nodejs-lts")
+    check([[C:\Users\u\scoop\apps\nodejs\current\node.exe]], "scoop list nodejs")
+    check([[C:\Users\u\scoop\apps\nodejs-lts\current\node.exe]], "scoop list nodejs")
+    check([[C:\Users\u\scoop\apps\nodejs22\current\node.exe]], "scoop list nodejs")
+    check([[C:\Users\u\scoop\persist\pnpm\bin\node.exe]], "pnpm remove")
+    check([[C:\Users\u\scoop\persist\fnm\node-versions\v22.14.0\installation\node.exe]])
+    check([[C:\Users\u\scoop\persist\nvm1\nodejs\nodejs\node.exe]], "nvm off")
     check([[C:\Program Files\nodejs\node.exe]], "OpenJS.NodeJS.LTS")
+    check([[C:\Program Files\nodejs\node.exe]], "nvm off")
     check("/opt/homebrew/bin/node", "brew unlink node")
     check("/opt/homebrew/opt/node@22/bin/node", "opt/node@")
     check("/usr/local/opt/node@24/bin/node", "opt/node@")

@@ -142,9 +142,10 @@ vfox use nodejs@22.14.0
 
 ## Scoop
 
-用 `scoop list` 查看哪个应用提供了 `node`。要让 vfox 接管，按安装的
-应用名运行 `scoop uninstall nodejs` 或 `scoop uninstall nodejs-lts`。
-要保留它，用 `vfox link` 链接具体的版本目录（路 B）。
+运行 `scoop list nodejs`，对照警告中 `scoop\apps` 下的目录名确定应用名。
+要让 vfox 接管 `node`，用对应的名称运行 `scoop uninstall <应用名>`。
+例如，路径为 `scoop\apps\nodejs22\current\node.exe` 时，
+运行 `scoop uninstall nodejs22`。要保留它，用 `vfox link` 链接具体的版本目录（路 B）。
 见 [Scoop 命令](https://github.com/ScoopInstaller/Scoop/wiki/Commands)。
 
 ## Homebrew
@@ -189,6 +190,11 @@ vfox use nodejs@24.5.0
 未发布。现在只有路径包含 `\Program Files\nodejs\` 才显示 winget 提示。
 0.5.6 只要路径包含 `nodejs` 就会显示这条提示，在 Linux 和 macOS 上
 也一样。见 [changes.md](changes.md)。
+
+[nvm for Windows 1.1.x](https://github.com/coreybutler/nvm-windows/blob/1.1.12/nvm.iss)
+默认也把符号链接放在 `C:\Program Files\nodejs`，升级后可能继续沿用。
+如果 `NVM_SYMLINK` 指向这个目录，运行 `nvm off` 即可停用。
+下面的卸载步骤适用于 MSI 安装。
 
 winget 实际运行的是官方 MSI，整机安装到 `C:\Program Files\nodejs\`，
 比如 `C:\Program Files\nodejs\node.exe`，并把这个目录追加到系统

@@ -66,8 +66,8 @@ PLUGIN.shadowHints = {
         url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#nvm",
     },
     {
-        match = "scoop",
-        message = "Check `scoop list`, then run `scoop uninstall nodejs` or `scoop uninstall nodejs-lts` for the installed app.",
+        match = "\\scoop\\apps\\nodejs",
+        message = "Run `scoop list nodejs`, then `scoop uninstall <app>` with the name of the app that supplies this node.",
         url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#scoop",
     },
     {
@@ -82,7 +82,7 @@ PLUGIN.shadowHints = {
     },
     {
         match = "\\program files\\nodejs\\",
-        message = "Check `winget list --name Node.js`, then run `winget uninstall -e --id OpenJS.NodeJS` (use `OpenJS.NodeJS.LTS` for LTS).",
+        message = "For an nvm-windows symlink, run `nvm off`. For an MSI install, check `winget list --name Node.js`, then run `winget uninstall -e --id OpenJS.NodeJS` (use `OpenJS.NodeJS.LTS` for LTS).",
         url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#winget-and-the-official-installer",
     },
 }

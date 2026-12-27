@@ -158,10 +158,11 @@ vfox use nodejs@22.14.0
 
 ## Scoop
 
-Check `scoop list` to see which app supplies `node`. To hand it over to
-vfox, run `scoop uninstall nodejs` or `scoop uninstall nodejs-lts` for the
-installed app. To keep it, link its version directory with `vfox link`
-(road B). See the
+Run `scoop list nodejs` and match the app name to the directory under
+`scoop\apps` in the warning. To let vfox own `node`, run
+`scoop uninstall <app>` with that name, e.g. `scoop uninstall nodejs22`
+for `scoop\apps\nodejs22\current\node.exe`. To keep the app, link its
+version directory with `vfox link` (road B). See the
 [Scoop commands](https://github.com/ScoopInstaller/Scoop/wiki/Commands).
 
 ## Homebrew
@@ -210,6 +211,11 @@ vfox use nodejs@24.5.0
 Unreleased. The winget hint now matches `\Program Files\nodejs\` only.
 Release 0.5.6 showed it for any path containing `nodejs`, even on Linux
 and macOS. See [changes.md](changes.md).
+
+[nvm for Windows 1.1.x](https://github.com/coreybutler/nvm-windows/blob/1.1.12/nvm.iss)
+also used `C:\Program Files\nodejs` as its default symlink. Upgraded
+installs can still use it. If this is your `NVM_SYMLINK`, run `nvm off`
+to disable it. The uninstall steps below apply to the MSI.
 
 winget runs the official MSI, which installs machine-wide to
 `C:\Program Files\nodejs\`, e.g. `C:\Program Files\nodejs\node.exe`,
