@@ -8,6 +8,12 @@ pull requests.
 
 ## Unreleased
 
+- On glibc Linux with `musl-tools` installed, `vfox install` keeps the glibc
+  build when the system's `/usr/bin/getconf` confirms glibc. Release 0.5.6
+  chose the musl build because it found the extra loader.
+  See [musl.md](musl.md#detection-and-override)
+  ([#54](https://github.com/version-fox/vfox-nodejs/issues/54),
+  [#64](https://github.com/version-fox/vfox-nodejs/pull/64)).
 - `vfox use` keeps a name that is installed or linked exactly as typed, even
   when it is also a shorthand prefix of another installed release (for example,
   a link named `22` or `22.23` next to `22.23.3`). Release 0.5.6 expanded any
