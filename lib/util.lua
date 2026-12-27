@@ -643,9 +643,15 @@ function UTIL.detect_roots()
                 add(home .. "/.asdf/installs/nodejs", "asdf")
             end
         end
-        add("/opt/homebrew/Cellar/node", "homebrew")
-        add("/usr/local/Cellar/node", "homebrew")
-        add("/home/linuxbrew/.linuxbrew/Cellar/node", "homebrew")
+        local cellars = { "/opt/homebrew/Cellar", "/usr/local/Cellar", "/home/linuxbrew/.linuxbrew/Cellar" }
+        for _, cellar in ipairs(cellars) do
+            add(cellar .. "/node", "homebrew")
+            for _, formula in ipairs(UTIL.list_dir(cellar)) do
+                if formula:match("^node@%d+$") then
+                    add(cellar .. "/" .. formula, "homebrew")
+                end
+            end
+        end
     end
     return roots
 end

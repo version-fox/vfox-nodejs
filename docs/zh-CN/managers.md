@@ -137,6 +137,11 @@ vfox use nodejs@22.14.0
 
 ## Homebrew
 
+`vfox link --detect nodejs` 能找到 `node` 和 `node@24` 这类带版本号的配方。
+链接使用 `node` 自己报告的版本号，所以即使 Homebrew 的目录名是 `22.23.2_1`，链接名仍是 `22.23.2`。
+
+未发布：0.5.6 只检查 `Cellar/node`，会漏掉带版本号的配方。见 [changes.md](changes.md)。
+
 Homebrew 把 `node` 链接到它的 prefix 下：Apple silicon 是
 `/opt/homebrew/bin/node`，Intel Mac 是 `/usr/local/bin/node`，Linuxbrew
 是 `/home/linuxbrew/.linuxbrew/bin/node`。`PATH` 里排在最前面的那个

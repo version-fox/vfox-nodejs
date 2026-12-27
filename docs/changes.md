@@ -8,6 +8,10 @@ pull requests.
 
 ## Unreleased
 
+- `vfox link --detect nodejs` now finds Homebrew installs of `node@22`,
+  `node@24` and other versioned formulae alongside `node`.
+  See [managers.md](managers.md#homebrew)
+  ([#56](https://github.com/version-fox/vfox-nodejs/issues/56)).
 - On glibc Linux with `musl-tools` installed, `vfox install` keeps the glibc
   build when the system's `/usr/bin/getconf` confirms glibc. Release 0.5.6
   chose the musl build because it found the extra loader.
