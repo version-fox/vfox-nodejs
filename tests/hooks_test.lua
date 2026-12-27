@@ -1128,6 +1128,30 @@ local function with_detect_fs(env, listing, existing, outputs, fn)
     os.getenv, util.list_dir, util.file_exists, util.capture = saved_getenv, saved_list, saved_exists, saved_capture
     assert(ok, err)
 end
+test("detect finds versioned Homebrew formulae and ignores similarly named ones", function()
+    RUNTIME = { osType = "darwin", archType = "arm64" }
+    local cellar = "/opt/homebrew/Cellar"
+    local keg = cellar .. "/node@22/22.23.2_1"
+    local node = keg .. "/bin/node"
+    local other = cellar .. "/node@22-tools/1.0/bin/node"
+    local listing = {
+        [cellar] = { "node@22", "node@22-tools" },
+        [cellar .. "/node@22"] = { "22.23.2_1" },
+        [cellar .. "/node@22-tools"] = { "1.0" },
+    }
+    local existing = { [node] = true, [other] = true }
+    local outputs = {
+        { bin = node, out = "v22.23.2\n", status = 0 },
+        { bin = other, out = "v22.0.0\n", status = 0 },
+    }
+    with_detect_fs({}, listing, existing, outputs, function()
+        local found = PLUGIN:Detect({})
+        assert(#found == 1, "one install, got " .. #found)
+        assert(found[1].path == keg, tostring(found[1].path))
+        assert(found[1].version == "22.23.2", tostring(found[1].version))
+        assert(found[1].note == "homebrew", tostring(found[1].note))
+    end)
+end)
 test("detect finds the installs of nvm, mise, asdf and homebrew", function()
     RUNTIME = { osType = "linux", archType = "amd64" }
     local home = "/home/u"
@@ -1175,30 +1199,6 @@ test("detect finds the installs of nvm, mise, asdf and homebrew", function()
             assert(found[i].path == item.path, tostring(found[i].path))
             assert(found[i].note == item.note, tostring(found[i].note))
         end
-    end)
-end)
-test("detect finds versioned Homebrew formulae and ignores similarly named ones", function()
-    RUNTIME = { osType = "darwin", archType = "arm64" }
-    local cellar = "/opt/homebrew/Cellar"
-    local keg = cellar .. "/node@22/22.23.2_1"
-    local node = keg .. "/bin/node"
-    local other = cellar .. "/node@22-tools/1.0/bin/node"
-    local listing = {
-        [cellar] = { "node@22", "node@22-tools" },
-        [cellar .. "/node@22"] = { "22.23.2_1" },
-        [cellar .. "/node@22-tools"] = { "1.0" },
-    }
-    local existing = { [node] = true, [other] = true }
-    local outputs = {
-        { bin = node, out = "v22.23.2\n", status = 0 },
-        { bin = other, out = "v22.0.0\n", status = 0 },
-    }
-    with_detect_fs({}, listing, existing, outputs, function()
-        local found = PLUGIN:Detect({})
-        assert(#found == 1, "one install, got " .. #found)
-        assert(found[1].path == keg, tostring(found[1].path))
-        assert(found[1].version == "22.23.2", tostring(found[1].version))
-        assert(found[1].note == "homebrew", tostring(found[1].note))
     end)
 end)
 test("detect looks in MISE_DATA_DIR and ASDF_DATA_DIR when set", function()
