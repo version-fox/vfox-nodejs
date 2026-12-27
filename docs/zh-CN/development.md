@@ -72,7 +72,7 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 
 - `specified`：返回查询本身。
 - `latest_installed`：返回 `ctx.getInstalledVersions()` 里以该前缀开头的最新版本（`util.newest_matching`，逐段按数字比较）。没有这样的版本时，按 `latest_available` 的做法处理。
-- `latest_available`：返回 `Available` 里以该前缀开头的最新版本，没有的话返回查询本身。
+- `latest_available`：直接使用完整版本号。对版本前缀，选取 `Available` 中的最新匹配版本。如果请求失败，改用最新的已安装匹配版本；如果没有匹配，返回查询本身。
 
 `vfox` 随后会选中这个结果，前提是它已安装。面向用户的规则和示例见 [nvmrc.md](nvmrc.md) 和 [lts.md](lts.md)。
 
@@ -159,7 +159,7 @@ curl -s https://nodejs.org/dist/index.json | jq -r '
 - `.nvmrc` 里的别名（`node`、`stable`、`lts/-1`）、范围和注释都不认识，见 [nvmrc.md](nvmrc.md#不认识的写法)。
 - 插件目录不可写，或者插件装好之后从没拿到过索引，`specified` 和 `latest_installed` 就只有内置的表，它到 Lithium 为止。
 - 在 vfox 1.1.0 之前的版本里，版本文件只在 Shell 于它所在的目录里启动时生效：`cd` 进这个目录不会切换，改动文件也不会，离开这个目录时会保持原有的版本。vfox 从 1.1.0 起跟踪这些文件（[version-fox/vfox#745](https://github.com/version-fox/vfox/issues/745)，由 [version-fox/vfox#748](https://github.com/version-fox/vfox/pull/748) 修复），这里用 [#46](https://github.com/version-fox/vfox-nodejs/issues/46) 跟踪。
-- `latest_available` 在带有兼容版本文件的目录里，每次出现提示符都会下载 `index.json`。
+- 兼容版本文件指定版本前缀或 LTS 版本线时，`latest_available` 可能在每个提示符出现前请求 `index.json`。
 - UTF-32，以及没有字节顺序标记的 UTF-16，都不会解码。
 - `VFOX_NODEJS_MIRROR` 对非官方站点不起作用。
 - macOS 没有 E2E 作业。

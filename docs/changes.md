@@ -15,6 +15,10 @@ pull requests.
   `22.23.3` instead of the linked `22`. See [versions.md](versions.md#using)
   ([#60](https://github.com/version-fox/vfox-nodejs/issues/60),
   [#63](https://github.com/version-fox/vfox-nodejs/pull/63)).
+- Exact releases in `.nvmrc` and `.node-version` now resolve without an index
+  request. If an index request for a prefix or LTS line fails, the plugin uses
+  the newest installed match. See [nvmrc.md](nvmrc.md#the-strategy-decides)
+  ([#59](https://github.com/version-fox/vfox-nodejs/issues/59)).
 
 ## 0.5.6 (2026-11-10)
 
