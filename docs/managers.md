@@ -148,6 +148,13 @@ vfox use nodejs@22.14.0
 
 ## Homebrew
 
+`vfox link --detect nodejs` finds both `node` and versioned formulae such as
+`node@24`. It uses the version reported by the binary, so a Homebrew revision
+like `22.23.2_1` links as `22.23.2`.
+
+Unreleased: release 0.5.6 only checks `Cellar/node` and misses versioned
+formulae. See [changes.md](changes.md).
+
 Homebrew links `node` into its prefix: `/opt/homebrew/bin/node` on Apple
 silicon, `/usr/local/bin/node` on Intel Macs,
 `/home/linuxbrew/.linuxbrew/bin/node` on Linux. Whichever `node` is first
