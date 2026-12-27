@@ -80,8 +80,14 @@ instead of the global one. Official reference:
 [uninstall](https://mise.jdx.dev/cli/uninstall.html) and
 [unuse](https://mise.jdx.dev/cli/unuse.html).
 
-Or link one real install (road B); never the shims directory.
-`vfox link --detect nodejs` finds these itself:
+Or link one real install (road B). Avoid the shims directory.
+`vfox link --detect nodejs` looks for full release directories such as
+`22.14.0` under mise. It skips aliases
+such as `22`, `22.14`, `latest` and `lts-jod` that mise can move.
+
+Unreleased: release 0.5.6 can link an alias, so installing another release
+with mise can change which `node` a linked version runs. To link a release
+by hand, use its full directory name:
 
 ```sh
 mise ls node
@@ -159,6 +165,13 @@ installed app. To keep it, link its version directory with `vfox link`
 [Scoop commands](https://github.com/ScoopInstaller/Scoop/wiki/Commands).
 
 ## Homebrew
+
+`vfox link --detect nodejs` finds both `node` and versioned formulae such as
+`node@24`. It uses the version reported by the binary, so a Homebrew revision
+like `22.23.2_1` links as `22.23.2`.
+
+Unreleased: release 0.5.6 only checks `Cellar/node` and misses versioned
+formulae. See [changes.md](changes.md).
 
 Homebrew links `node` into its prefix: `/opt/homebrew/bin/node` on Apple
 silicon, `/usr/local/bin/node` on Intel Macs,

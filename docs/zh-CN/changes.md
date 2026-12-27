@@ -6,9 +6,11 @@
 
 ## 未发布
 
+- `vfox link --detect nodejs` 现在除了 `node`，还能找到通过 Homebrew 安装的 `node@22`、`node@24` 等带版本号的配方。见 [managers.md](managers.md#homebrew)（[#56](https://github.com/version-fox/vfox-nodejs/issues/56)）。
 - 在安装了 `musl-tools` 的 glibc Linux 系统上，如果系统的 `/usr/bin/getconf` 确认使用 glibc，`vfox install` 仍会选择 glibc 构建。0.5.6 会因为找到额外的 musl 加载器而选择 musl 构建。见 [musl.md](musl.md#检测与覆盖)（[#54](https://github.com/version-fox/vfox-nodejs/issues/54)，[#64](https://github.com/version-fox/vfox-nodejs/pull/64)）。
 - `vfox use` 会原样保留与已安装或已链接条目完全一致的名称，即使它同时也是另一个已安装版本的简写前缀（例如与 `22.23.3` 并存的名为 `22` 或 `22.23` 的链接）。0.5.6 会把所有非完整 semver 的名称都经过简写映射展开，所以 `vfox use nodejs@22` 会选中 `22.23.3`，而不是链接的 `22`。见 [versions.md](versions.md#使用)（[#60](https://github.com/version-fox/vfox-nodejs/issues/60)，[#63](https://github.com/version-fox/vfox-nodejs/pull/63)）。
 - `.nvmrc` 和 `.node-version` 中的完整版本号无需查询索引。查询版本前缀或 LTS 版本线时，如果索引请求失败，插件会选用最新的已安装匹配版本。见 [nvmrc.md](nvmrc.md)（[#59](https://github.com/version-fox/vfox-nodejs/issues/59)）。
+- `vfox link --detect nodejs` 按完整版本号链接 mise 的安装目录。用 mise 安装新版本时，新检测到的链接不再随别名转向新版本。见 [managers.md](managers.md#mise)（[#55](https://github.com/version-fox/vfox-nodejs/issues/55)）。
 - 当其他 `node` 在 `PATH` 中排在前面时，插件会给出适用于 Scoop、nvm for Windows 和 Homebrew 带版本号配方的提示。仅凭目录名 `nodejs` 不再提示使用 winget。见 [managers.md](managers.md)（[#58](https://github.com/version-fox/vfox-nodejs/issues/58)）。
 
 ## 0.5.6（2026-11-10）

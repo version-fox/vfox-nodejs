@@ -71,8 +71,9 @@ mise uninstall --all node
 配置。官方文档：[uninstall](https://mise.jdx.dev/cli/uninstall.html)
 和 [unuse](https://mise.jdx.dev/cli/unuse.html)。
 
-也可以链一个真实安装（路 B），不要链 shim 目录。
-`vfox link --detect nodejs` 自己会找到这些：
+也可以链一个真实安装（路 B），不要链 shim 目录。`vfox link --detect nodejs` 在 mise 下查找以完整版本号命名的目录，如 `22.14.0`，跳过 `22`、`22.14`、`latest` 和 `lts-jod` 等指向可能变化的别名。
+
+未发布：0.5.6 可能会链到别名，因此用 mise 安装另一个版本后，已链接的版本运行的 `node` 也可能改变。手动链接时，请使用完整版本号对应的目录：
 
 ```sh
 mise ls node
@@ -147,6 +148,11 @@ vfox use nodejs@22.14.0
 见 [Scoop 命令](https://github.com/ScoopInstaller/Scoop/wiki/Commands)。
 
 ## Homebrew
+
+`vfox link --detect nodejs` 能找到 `node` 和 `node@24` 这类带版本号的配方。
+链接使用 `node` 自己报告的版本号，所以即使 Homebrew 的目录名是 `22.23.2_1`，链接名仍是 `22.23.2`。
+
+未发布：0.5.6 只检查 `Cellar/node`，会漏掉带版本号的配方。见 [changes.md](changes.md)。
 
 Homebrew 把 `node` 链接到它的 prefix 下：Apple silicon 是
 `/opt/homebrew/bin/node`，Intel Mac 是 `/usr/local/bin/node`，Linuxbrew

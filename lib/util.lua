@@ -643,9 +643,15 @@ function UTIL.detect_roots()
                 add(home .. "/.asdf/installs/nodejs", "asdf")
             end
         end
-        add("/opt/homebrew/Cellar/node", "homebrew")
-        add("/usr/local/Cellar/node", "homebrew")
-        add("/home/linuxbrew/.linuxbrew/Cellar/node", "homebrew")
+        local cellars = { "/opt/homebrew/Cellar", "/usr/local/Cellar", "/home/linuxbrew/.linuxbrew/Cellar" }
+        for _, cellar in ipairs(cellars) do
+            add(cellar .. "/node", "homebrew")
+            for _, formula in ipairs(UTIL.list_dir(cellar)) do
+                if formula:match("^node@%d+$") then
+                    add(cellar .. "/" .. formula, "homebrew")
+                end
+            end
+        end
     end
     return roots
 end
@@ -713,7 +719,10 @@ function UTIL.detect_nodejs()
     for _, root in ipairs(UTIL.detect_roots()) do
         local sep = windows and "\\" or "/"
         for _, name in ipairs(UTIL.list_dir(root.dir)) do
-            consider(root.dir .. sep .. name, root.source)
+            -- mise moves aliases like 22 and latest when a newer release is installed.
+            if root.source ~= "mise" or UTIL.is_semver_simple(name) then
+                consider(root.dir .. sep .. name, root.source)
+            end
         end
     end
     if windows then
