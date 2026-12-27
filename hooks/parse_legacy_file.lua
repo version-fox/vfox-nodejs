@@ -87,11 +87,18 @@ function PLUGIN:ParseLegacyFile(ctx)
             return resolve_legacy_version("latest_available", query)
         end
 
+        if util.is_semver_simple(query) then
+            return query
+        end
+
+        local ok, releases = pcall(self.Available, self, {})
+        if not ok then
+            return util.newest_matching(ctx.getInstalledVersions(), prefix) or query
+        end
         local available = {}
-        for _, av in pairs(self:Available({})) do
+        for _, av in pairs(releases) do
             table.insert(available, av.version)
         end
-        -- Give up and pretty the query itself
         return util.newest_matching(available, prefix) or query
     end
     local query = resolve_version(content, ctx.strategy)

@@ -8,6 +8,12 @@ pull requests.
 
 ## Unreleased
 
+- On glibc Linux with `musl-tools` installed, `vfox install` keeps the glibc
+  build when the system's `/usr/bin/getconf` confirms glibc. Release 0.5.6
+  chose the musl build because it found the extra loader.
+  See [musl.md](musl.md#detection-and-override)
+  ([#54](https://github.com/version-fox/vfox-nodejs/issues/54),
+  [#64](https://github.com/version-fox/vfox-nodejs/pull/64)).
 - `vfox use` keeps a name that is installed or linked exactly as typed, even
   when it is also a shorthand prefix of another installed release (for example,
   a link named `22` or `22.23` next to `22.23.3`). Release 0.5.6 expanded any
@@ -15,6 +21,10 @@ pull requests.
   `22.23.3` instead of the linked `22`. See [versions.md](versions.md#using)
   ([#60](https://github.com/version-fox/vfox-nodejs/issues/60),
   [#63](https://github.com/version-fox/vfox-nodejs/pull/63)).
+- Exact releases in `.nvmrc` and `.node-version` now resolve without an index
+  request. If an index request for a prefix or LTS line fails, the plugin uses
+  the newest installed match. See [nvmrc.md](nvmrc.md#the-strategy-decides)
+  ([#59](https://github.com/version-fox/vfox-nodejs/issues/59)).
 - `vfox link --detect nodejs` now links the full release directory in mise.
   A new link to `22.14.0` keeps running that version when mise moves its
   `22` alias to `22.15.0`. See [managers.md](managers.md#mise)
