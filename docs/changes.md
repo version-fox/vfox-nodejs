@@ -8,6 +8,10 @@ pull requests.
 
 ## Unreleased
 
+- `vfox doctor` reports a change of Node.js release in a linked directory.
+  For a Windows install without a usable header it compares the size of
+  `node.exe`. See [managers.md](managers.md)
+  ([#57](https://github.com/version-fox/vfox-nodejs/issues/57)).
 - `vfox link --detect nodejs` now finds Homebrew installs of `node@22`,
   `node@24` and other versioned formulae alongside `node`.
   See [managers.md](managers.md#homebrew)

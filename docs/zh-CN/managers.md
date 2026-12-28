@@ -47,11 +47,18 @@ vfox use nodejs@<name>
 （`mise/shims`、`.asdf/shims`、`$PNPM_HOME/bin`）：shim 是按目录切换
 版本的代理，pnpm 的 shim 还不带 npm，链过去选不中稳定版本。链过去的
 版本还是人家管的：对方升级或清理会动 vfox 底下的文件（`brew upgrade`
-换掉 Cellar 目录，mise/asdf 清理安装），vfox 只会提示，
+换掉 Cellar 目录，mise/asdf 清理安装）。
 `vfox install --reinstall` 对它无效，`vfox uninstall` 只删链接。链上
 的版本用二进制报出的纯版本号命名（`22.14.0`），这样 `vfox use 22`
 照常用；vfox 装过的版本就直接 `vfox use` 它，不用再链。名字只能用
 字母、数字、`.`、`_`、`+`、`-`，不能叫 `latest`。
+
+未发布：0.5.6 检测不到目录不变的原地升级。对新建的链接，运行
+`vfox doctor nodejs@22.24.0`（换成你链接时用的名称），如果
+`include/node/node_version.h` 里的版本号变了，就会看到 `sdk.drift` 提示。
+在 Windows 上，如果没有可用的头文件，vfox 只比较 `node.exe` 的大小，
+所以换成同样大小的文件就检测不到。提示不会改动链接。已有的安装需要重新
+链接才能记录用于比较的信息。见 [changes.md](changes.md)。
 
 ## mise
 
@@ -213,7 +220,7 @@ winget uninstall -e --id OpenJS.NodeJS
 `PATH` 条目才会消失。官方下载页：
 [nodejs.org](https://nodejs.org/en/download)。
 
-也可以链这个目录（路 B），MSI 升级会换掉底下的文件，vfox 只会提示。
+也可以链这个目录（路 B）。MSI 会原地升级。如上所述，`vfox doctor` 能提示文件大小的变化。
 `vfox link --detect nodejs` 自己会找到它；手动链：
 
 ```powershell
