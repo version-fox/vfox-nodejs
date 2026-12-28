@@ -5,7 +5,7 @@
 pnpm has its own page ([pnpm.md](pnpm.md)): `pnpm runtime set node -g`
 puts a second `node` into `$PNPM_HOME/bin`. This page is for the same
 problem from the other managers people commonly have next to vfox:
-mise, asdf, nvm, Homebrew and winget (or the official installer, which
+mise, asdf, nvm, Scoop, Homebrew and winget (or the official installer, which
 puts `node` in the same place as winget).
 
 The symptom is always the same: `vfox use nodejs@<version>` prints
@@ -127,6 +127,10 @@ vfox use nodejs@22.13.0
 
 ## nvm
 
+[nvm for Windows](https://github.com/coreybutler/nvm-windows/tree/1.2.2)
+uses a symlink such as `C:\nvm4w\nodejs`. Run `nvm off` to disable it and
+`nvm on` to enable it again. The shell command below applies to nvm-sh.
+
 nvm (nvm-sh) keeps versions in `~/.nvm/versions/node/v<version>/`, e.g.
 `~/.nvm/versions/node/v22.14.0/bin/node`, and `nvm use` prepends that
 `bin/` to `PATH`, so its `node` wins. Check with `nvm which current`.
@@ -152,6 +156,15 @@ vfox link nodejs@22.14.0 ~/.nvm/versions/node/v22.14.0
 vfox use nodejs@22.14.0
 ```
 
+## Scoop
+
+Run `scoop list nodejs` and match the app name to the directory under
+`scoop\apps` in the warning. To let vfox own `node`, run
+`scoop uninstall <app>` with that name, e.g. `scoop uninstall nodejs22`
+for `scoop\apps\nodejs22\current\node.exe`. To keep the app, link its
+version directory with `vfox link` (road B). See the
+[Scoop commands](https://github.com/ScoopInstaller/Scoop/wiki/Commands).
+
 ## Homebrew
 
 `vfox link --detect nodejs` finds both `node` and versioned formulae such as
@@ -166,7 +179,12 @@ silicon, `/usr/local/bin/node` on Intel Macs,
 `/home/linuxbrew/.linuxbrew/bin/node` on Linux. Whichever `node` is first
 in `PATH` wins (`which -a node`).
 
-To let vfox own `node` while keeping the keg around (road A), run:
+For a keg-only formula like
+[`node@22`](https://formulae.brew.sh/formula/node@22), remove the entry
+ending in `opt/node@22/bin` from `PATH` in your shell startup file and
+open a new shell. This applies to both Apple silicon and Intel Macs.
+
+For the unversioned `node` formula, unlink it to keep the keg (road A).
 
 ```sh
 brew unlink node
@@ -189,6 +207,15 @@ vfox use nodejs@24.5.0
 ```
 
 ## winget and the official installer
+
+Unreleased. The winget hint now matches `\Program Files\nodejs\` only.
+Release 0.5.6 showed it for any path containing `nodejs`, even on Linux
+and macOS. See [changes.md](changes.md).
+
+[nvm for Windows 1.1.x](https://github.com/coreybutler/nvm-windows/blob/1.1.12/nvm.iss)
+also used `C:\Program Files\nodejs` as its default symlink. Upgraded
+installs can still use it. If this is your `NVM_SYMLINK`, run `nvm off`
+to disable it. The uninstall steps below apply to the MSI.
 
 winget runs the official MSI, which installs machine-wide to
 `C:\Program Files\nodejs\`, e.g. `C:\Program Files\nodejs\node.exe`,

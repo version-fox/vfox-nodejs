@@ -62,17 +62,27 @@ PLUGIN.shadowHints = {
     },
     {
         match = "nvm",
-        message = "nvm installed its own node. Run `nvm deactivate` in this shell so vfox's node runs.",
+        message = "For nvm-windows, run `nvm off`. For nvm-sh, run `nvm deactivate` in this shell.",
         url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#nvm",
     },
     {
-        match = "homebrew",
+        match = "\\scoop\\apps\\nodejs",
+        message = "Run `scoop list nodejs`, then `scoop uninstall <app>` with the name of the app that supplies this node.",
+        url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#scoop",
+    },
+    {
+        match = "homebrew/bin/",
         message = "Homebrew installed its own node. Run `brew unlink node` (or `brew uninstall node`) so vfox's node runs.",
         url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#homebrew",
     },
     {
-        match = "nodejs",
-        message = "A Node.js installed outside vfox (winget or the official installer) comes before vfox in PATH. Run `winget uninstall -e --id OpenJS.NodeJS` so vfox's node runs.",
+        match = "/opt/node@",
+        message = "Remove the PATH entry ending in `opt/node@<major>/bin` from your shell startup file.",
+        url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#homebrew",
+    },
+    {
+        match = "\\program files\\nodejs\\",
+        message = "For an nvm-windows symlink, run `nvm off`. For an MSI install, check `winget list --name Node.js`, then run `winget uninstall -e --id OpenJS.NodeJS` (use `OpenJS.NodeJS.LTS` for LTS).",
         url = "https://github.com/version-fox/vfox-nodejs/blob/main/docs/managers.md#winget-and-the-official-installer",
     },
 }

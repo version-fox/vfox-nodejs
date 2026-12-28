@@ -33,6 +33,11 @@ pull requests.
   A new link to `22.14.0` keeps running that version when mise moves its
   `22` alias to `22.15.0`. See [managers.md](managers.md#mise)
   ([#55](https://github.com/version-fox/vfox-nodejs/issues/55)).
+- When another `node` comes first in `PATH`, the plugin now covers Scoop,
+  nvm for Windows and versioned Homebrew formulae. A directory named
+  `nodejs` alone no longer triggers a winget hint. See
+  [managers.md](managers.md)
+  ([#58](https://github.com/version-fox/vfox-nodejs/issues/58)).
 
 ## 0.5.6 (2026-11-10)
 
