@@ -56,9 +56,13 @@ vfox use nodejs@<name>
 未发布：0.5.6 检测不到目录不变的原地升级。对新建的链接，运行
 `vfox doctor nodejs@22.24.0`（换成你链接时用的名称），如果
 `include/node/node_version.h` 里的版本号变了，就会看到 `sdk.drift` 提示。
-在 Windows 上，如果没有可用的头文件，vfox 只比较 `node.exe` 的大小，
-所以换成同样大小的文件就检测不到。提示不会改动链接。已有的安装需要重新
-链接才能记录用于比较的信息。见 [changes.md](changes.md)。
+在 Linux 和 macOS 上，如果没有这个头文件或读不到版本号，vfox 就不会检查该安装。
+在 Windows 上，遇到这种情况时，vfox 会比较 `node.exe` 的大小，并在能读到
+PE 头中的构建时间戳时一并比较。若这些值相同，就无法区分两个版本。提示不会改动链接。
+
+要为已有的链接记录这些信息，请用链接名称和安装目录运行
+`vfox link --force nodejs@<name> <dir>`。即使加上 `--force`，
+`vfox link --detect nodejs` 也会跳过已有链接。见 [changes.md](changes.md)。
 
 ## mise
 

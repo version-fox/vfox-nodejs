@@ -37,8 +37,10 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 | `vfox link --detect nodejs` | `Detect` |
 
 vfox 记录安装或链接时会调用 `Fingerprint`，之后检查时还会调用它。
-它从 `include/node/node_version.h` 开头读取版本号。在 Windows 上没有可用的头文件时，
-读取 `node.exe` 的大小。两者都不可用时返回 `nil`。全局安装的包不影响检查结果。
+它从 `include/node/node_version.h` 的前 8 KiB 读取版本号。在 Windows 上没有可用的头文件时，
+它会记录 `node.exe` 的大小。如果能从文件的前 4 KiB 读到 PE 头中的构建时间戳，也会一并记录，
+这样就能区分文件大小相同但时间戳不同的补丁版本。没有可用的信息时返回 `nil`。
+全局安装的包不影响检查结果。
 
 几条容易踩坑的约定：
 

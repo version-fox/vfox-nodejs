@@ -42,9 +42,11 @@ loaded with `require("util")`.
 | `vfox link --detect nodejs` | `Detect` |
 
 `Fingerprint` runs when vfox records an install or link and when it checks it
-later. It reads the version from the start of `include/node/node_version.h`
-or, on Windows without a usable header, the size of `node.exe`. It returns
-`nil` when neither is available. Global packages play no part in the check.
+later. It reads the version from the first 8 KiB of `include/node/node_version.h`.
+On Windows without a usable header it records the size of `node.exe` and, if
+present in the first 4 KiB, the PE build timestamp. This distinguishes patch
+releases that have the same size but different timestamps. The hook returns
+`nil` without usable facts. Global packages play no part in the check.
 
 A few contracts that cost time to find:
 
