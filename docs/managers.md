@@ -53,12 +53,25 @@ version-switching proxy, and pnpm's shim additionally ships no npm, so
 a linked shim selects nothing stable. A linked version stays its
 owner's: the other manager may upgrade or prune it underneath vfox
 (`brew upgrade` replaces the Cellar directory, mise/asdf prune
-installs), vfox only reports that, `vfox install --reinstall` does not
-apply to it, and `vfox uninstall` removes the link only. Name a linked
+installs). `vfox install --reinstall` does not apply to it, and
+`vfox uninstall` removes the link only. Name a linked
 install after the plain release number the binary reports (`22.14.0`),
 so `vfox use 22` keeps selecting it; if vfox installed that release
 already, just `vfox use` it instead of linking. A name may use letters,
 digits, `.`, `_`, `+` and `-`, and must not be `latest`.
+
+Unreleased: release 0.5.6 misses upgrades that leave the directory in place.
+For new links, `vfox doctor nodejs@22.24.0` (use the name you linked) reports
+`sdk.drift` if the release in `include/node/node_version.h` changes. On Linux
+and macOS, installations without a readable version in that header are not
+checked. On Windows, vfox falls back to the size of `node.exe` and the build
+timestamp in its PE header when available. Two builds with the same values
+look alike. The notice leaves the link as it is.
+
+To record these values for an existing link, run
+`vfox link --force nodejs@<name> <dir>` with its name and installation
+directory. `vfox link --detect nodejs` skips existing links, even with
+`--force`. See [changes.md](changes.md).
 
 ## mise
 
@@ -235,8 +248,8 @@ If the LTS line is installed, replace the id with
 entry is gone. Official download page:
 [nodejs.org](https://nodejs.org/en/download).
 
-Or link the directory (road B); an MSI upgrade replaces the files
-underneath, which vfox only reports.
+Or link the directory (road B). An MSI upgrade replaces the files in place.
+`vfox doctor` can report a change of size as described above.
 `vfox link --detect nodejs` finds it itself; by hand:
 
 ```powershell

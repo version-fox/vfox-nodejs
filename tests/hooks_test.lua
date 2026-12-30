@@ -1125,6 +1125,91 @@ test("only the matching manager suggests how to stop shadowing node", function()
     check("/opt/homebrew/opt/node@22/bin/node", "opt/node@")
     check("/usr/local/opt/node@24/bin/node", "opt/node@")
 end)
+-- A link can keep its directory while the release inside it changes. Use
+-- temporary files so the tests exercise read and seek on vfox's interpreter.
+dofile("hooks/fingerprint.lua")
+local function fingerprint(os_type, files)
+    RUNTIME = { osType = os_type, archType = "arm64" }
+    local open = io.open
+    io.open = function(path, mode)
+        assert(mode == "rb")
+        local data = files[path]
+        if data == nil then
+            return nil
+        end
+        local f = assert(io.tmpfile())
+        f:write(data)
+        f:seek("set")
+        return f
+    end
+    local ok, result = pcall(PLUGIN.Fingerprint, PLUGIN, { path = "Node SDK", version = "22.24.0" })
+    io.open = open
+    assert(ok, result)
+    assert(state.requests == 0)
+    return result
+end
+test("fingerprint reads the installed release rather than the link name", function()
+    local path = "Node SDK/include/node/node_version.h"
+    local header = "/*"
+        .. string.rep(" ", 1536)
+        .. "*/\r\n"
+        .. "#define NODE_MAJOR_VERSION 22\r\n#define NODE_MINOR_VERSION 24\r\n#define NODE_PATCH_VERSION 0\r\n"
+    local files = { [path] = header }
+    assert(fingerprint("linux", files).facts.node == "22.24.0")
+    files[path] = header:gsub("VERSION 22", "VERSION 24")
+    assert(fingerprint("darwin", files).facts.node == "24.24.0")
+end)
+test("fingerprint distinguishes Windows patch releases of the same size", function()
+    -- The x64 builds of 20.13.0 and 20.13.1 have a PE header at byte 312.
+    local dos = "MZ" .. string.rep("\0", 58) .. string.char(56, 1, 0, 0)
+    local pe = dos .. string.rep("\0", 312 - #dos) .. "PE\0\0" .. string.char(100, 134, 7, 0)
+    local path = "Node SDK/node.exe"
+    local first = fingerprint("windows", { [path] = pe .. string.char(24, 12, 58, 102) }).facts
+    local next_patch = fingerprint("windows", { [path] = pe .. string.char(44, 153, 60, 102) }).facts
+    assert(first.node_exe_bytes == "324" and next_patch.node_exe_bytes == first.node_exe_bytes)
+    assert(first.node_exe_timestamp == "1715080216")
+    assert(next_patch.node_exe_timestamp == "1715247404")
+end)
+test("fingerprint keeps the size alone for incomplete or invalid PE headers", function()
+    local dos = "MZ" .. string.rep("\0", 58)
+    local pe = string.char(64, 0, 0, 0) .. "PE\0\0" .. string.rep("\0", 8)
+    for _, data in ipairs({
+        "MZ",
+        dos .. pe:sub(1, -2),
+        dos .. string.char(255, 255, 255, 255),
+        dos .. pe:gsub("PE", "NE"),
+        string.rep("\0", 60) .. pe,
+    }) do
+        local facts = fingerprint("windows", { ["Node SDK/node.exe"] = data }).facts
+        assert(facts.node_exe_bytes == tostring(#data))
+        assert(facts.node_exe_timestamp == nil)
+    end
+end)
+test("fingerprint notices changes in size without a Windows header", function()
+    local files = { ["Node SDK/node.exe"] = "MZ\0\r\n" }
+    assert(fingerprint("windows", files).facts.node_exe_bytes == "5")
+    files["Node SDK/node.exe"] = "MZ\0\r\n\0"
+    assert(fingerprint("windows", files).facts.node_exe_bytes == "6")
+end)
+test("fingerprint prefers the release to the binary size when both are available", function()
+    local files = {
+        ["Node SDK/include/node/node_version.h"] = [[
+#define NODE_MAJOR_VERSION 24
+#define NODE_MINOR_VERSION 3
+#define NODE_PATCH_VERSION 1
+]],
+        ["Node SDK/node.exe"] = "MZ",
+    }
+    local facts = fingerprint("windows", files).facts
+    assert(facts.node == "24.3.1")
+    assert(facts.node_exe_bytes == nil)
+    assert(facts.node_exe_timestamp == nil)
+end)
+test("fingerprint returns no facts without an identifiable installation", function()
+    assert(fingerprint("darwin", {}) == nil)
+    assert(fingerprint("linux", { ["Node SDK/include/node/node_version.h"] = "#define NODE_MAJOR_VERSION 22" }) == nil)
+    assert(fingerprint("windows", { ["Node SDK/node.exe"] = "" }) == nil)
+end)
 -- Detect lists the installs of nvm, mise, asdf, Homebrew and winget, so
 -- that `vfox link --detect nodejs` can link them. Shims are never listed.
 dofile("hooks/detect.lua")
