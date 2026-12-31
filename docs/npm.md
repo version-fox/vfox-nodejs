@@ -49,6 +49,27 @@ that one only. On 24.21.0, which comes with npm 11.19.0, `npm install -g npm@10`
 leaves `npm -v` at 10.9.9, while every other release keeps its npm. `vfox search`
 keeps listing the npm that the release came with.
 
+`vfox doctor` reports this as `sdk.drift` on that release, for example
+`nodejs@24.12.0 has changed since vfox installed it (npm: 11.6.2 -> 10.9.9)`:
+the release no longer holds the npm it came with. Releases installed before the
+plugin recorded the npm version are not reported, because their receipts have
+no `npm` fact. Unreleased: release 0.5.6 does not record the npm version, so
+`vfox doctor` does not report a replaced npm.
+
+If you replaced npm on purpose, keep it and silence the notice for that release
+in `config.yaml`:
+
+```yaml
+diagnostics:
+  ignore:
+    - "sdk.drift:nodejs@24.12.0"
+```
+
+`vfox doctor --ignore sdk.drift:nodejs@24.12.0` ignores it for one run.
+`vfox install --reinstall nodejs@24.12.0` returns to the bundled npm (11.6.2 on
+24.12.0) and clears the notice; like any reinstall it replaces the release
+directory, so the global packages installed in it, npm included, are removed.
+
 ## Yarn, pnpm and Corepack
 
 - Node.js up to 24 comes with Corepack. `corepack enable` adds `yarn`,

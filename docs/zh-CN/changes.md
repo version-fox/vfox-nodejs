@@ -6,6 +6,7 @@
 
 ## 未发布
 
+- 用 `npm install -g npm@...` 替换 Node.js 版本自带的 npm 后，`vfox doctor` 会报告 `sdk.drift`。在这次改动之前记录的回执没有 `npm` 这项事实，不会因此开始报警。见 [npm.md](npm.md#更新-npm)（[#70](https://github.com/version-fox/vfox-nodejs/issues/70)）。
 - 链接目录里的 Node.js 版本变了，`vfox doctor` 会给出提示。Windows 安装没有可用的版本头文件时，会比较 `node.exe` 的大小以及能读到的 PE 构建时间戳。见 [managers.md](managers.md)（[#57](https://github.com/version-fox/vfox-nodejs/issues/57)）。
 - `vfox link --detect nodejs` 现在除了 `node`，还能找到通过 Homebrew 安装的 `node@22`、`node@24` 等带版本号的配方。见 [managers.md](managers.md#homebrew)（[#56](https://github.com/version-fox/vfox-nodejs/issues/56)）。
 - 在安装了 `musl-tools` 的 glibc Linux 系统上，如果系统的 `/usr/bin/getconf` 确认使用 glibc，`vfox install` 仍会选择 glibc 构建。0.5.6 会因为找到额外的 musl 加载器而选择 musl 构建。见 [musl.md](musl.md#检测与覆盖)（[#54](https://github.com/version-fox/vfox-nodejs/issues/54)，[#64](https://github.com/version-fox/vfox-nodejs/pull/64)）。

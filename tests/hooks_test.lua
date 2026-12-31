@@ -1210,6 +1210,75 @@ test("fingerprint returns no facts without an identifiable installation", functi
     assert(fingerprint("linux", { ["Node SDK/include/node/node_version.h"] = "#define NODE_MAJOR_VERSION 22" }) == nil)
     assert(fingerprint("windows", { ["Node SDK/node.exe"] = "" }) == nil)
 end)
+test("fingerprint records the npm that came with the release", function()
+    local files = {
+        ["Node SDK/include/node/node_version.h"] = [[
+#define NODE_MAJOR_VERSION 24
+#define NODE_MINOR_VERSION 12
+#define NODE_PATCH_VERSION 0
+]],
+        ["Node SDK/lib/node_modules/npm/package.json"] = '{"keywords":["npm","version"],"description":"has \\"version\\": \\"0.0.0\\"","dependencies":{"other":{"version":"9.9.9"}},"name":"npm","version":"11.6.2"}',
+    }
+    local facts = fingerprint("linux", files).facts
+    assert(facts.node == "24.12.0" and facts.npm == "11.6.2", tostring(facts.npm))
+    -- macOS keeps the same layout.
+    facts = fingerprint("darwin", files).facts
+    assert(facts.npm == "11.6.2", tostring(facts.npm))
+    -- The Windows zip puts node_modules at the root of the installation. Drop
+    -- the Unix file so that reading the wrong path cannot pass.
+    files["Node SDK/lib/node_modules/npm/package.json"] = nil
+    files["Node SDK/node.exe"] = "MZ"
+    files["Node SDK/node_modules/npm/package.json"] = '{"name":"npm","version":"11.6.2"}'
+    facts = fingerprint("windows", files).facts
+    assert(facts.npm == "11.6.2", tostring(facts.npm))
+end)
+test("fingerprint skips braces and commas inside nested strings", function()
+    local header = [[
+#define NODE_MAJOR_VERSION 24
+#define NODE_MINOR_VERSION 12
+#define NODE_PATCH_VERSION 0
+]]
+    local package = "Node SDK/lib/node_modules/npm/package.json"
+    for _, content in ipairs({
+        '{"a":{"b":"}"},"version":"1.0.0"}',
+        '{"a":["x","y,z","]"],"version":"1.0.0"}',
+        '{"a":{"b":"\\"}\\"","c":"{"},"version":"1.0.0"}',
+    }) do
+        local facts = fingerprint("linux", {
+            ["Node SDK/include/node/node_version.h"] = header,
+            [package] = content,
+        }).facts
+        assert(facts.npm == "1.0.0", content .. " -> " .. tostring(facts.npm))
+    end
+end)
+test("fingerprint leaves npm out when the file is missing or has no version", function()
+    local header = [[
+#define NODE_MAJOR_VERSION 24
+#define NODE_MINOR_VERSION 12
+#define NODE_PATCH_VERSION 0
+]]
+    local package = "Node SDK/lib/node_modules/npm/package.json"
+    for _, content in ipairs({
+        "",
+        "not json",
+        '{"name":"npm"}',
+        '{"name":"npm","version":11}',
+        '{"name":"npm","version":""}',
+    }) do
+        local facts = fingerprint("linux", {
+            ["Node SDK/include/node/node_version.h"] = header,
+            [package] = content,
+        }).facts
+        assert(facts.node == "24.12.0")
+        assert(facts.npm == nil, tostring(facts.npm))
+    end
+    assert(fingerprint("linux", { ["Node SDK/include/node/node_version.h"] = header }).facts.npm == nil)
+    local other = fingerprint("linux", {
+        ["Node SDK/include/node/node_version.h"] = header,
+        ["Node SDK/lib/node_modules/semver/package.json"] = '{"version":"7.6.0"}',
+    }).facts
+    assert(other.npm == nil, "another global package is not npm")
+end)
 -- Detect lists the installs of nvm, mise, asdf, Homebrew and winget, so
 -- that `vfox link --detect nodejs` can link them. Shims are never listed.
 dofile("hooks/detect.lua")
