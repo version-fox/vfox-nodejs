@@ -109,6 +109,13 @@ Packages installed with `npm install -g` belong to the Node.js release that was 
 use, and are gone from the others. Node.js 25 and later does not ship Corepack.
 See [docs/npm.md](docs/npm.md).
 
+## Native headers (Unreleased)
+
+On Linux and macOS, `vfox include-path nodejs` prints `<path>/include/node`
+when `node_version.h` is present (for compiling Node-API addons). Windows
+archives ship no headers, and no `lib` directory is reported.
+See [docs/development.md](docs/development.md#what-runs-for-a-command).
+
 ## Mirror
 
 Set `VFOX_NODEJS_MIRROR` to use a mirror of `nodejs.org/dist`, for example

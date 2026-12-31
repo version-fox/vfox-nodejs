@@ -58,6 +58,7 @@ end
 PLUGIN = {}
 dofile("hooks/available.lua")
 dofile("hooks/pre_install.lua")
+dofile("hooks/paths.lua")
 local function test(name, fn)
     state.response, state.request_error, state.decoded, state.requests, state.responder = nil, nil, nil, 0, nil
     available_result = nil
@@ -1645,6 +1646,46 @@ test("library hints follow the distribution", function()
         assert(util.library_package_hint("libatomic.so.1") == "the libatomic system package")
         assert(util.library_package_hint("libfoo.so.2") == "the libfoo.so.2 shared library")
         assert(util.install_command("libatomic.so.1") == nil)
+    end)
+end)
+test("Paths returns include/node when node_version.h exists outside Windows", function()
+    local real_open = io.open
+    local real_runtime = RUNTIME
+    local function with_paths(os_type, existing, fn)
+        RUNTIME = { osType = os_type }
+        io.open = function(path, mode)
+            if existing[path] then
+                return {
+                    close = function() end,
+                }
+            end
+            return real_open(path, mode)
+        end
+        local ok, err = pcall(fn)
+        io.open = real_open
+        RUNTIME = real_runtime
+        if not ok then
+            error(err)
+        end
+    end
+    local root = "/tmp/nonexistent-vfox-node-24"
+    local header = root .. "/include/node/node_version.h"
+    with_paths("linux", { [header] = true }, function()
+        local out = PLUGIN:Paths({ path = root })
+        assert(out ~= nil and out.paths ~= nil)
+        assert(out.paths.include == root .. "/include/node", out.paths.include)
+        assert(out.paths.lib == nil)
+    end)
+    with_paths("darwin", { [header] = true }, function()
+        local out = PLUGIN:Paths({ path = root })
+        assert(out ~= nil and out.paths.include == root .. "/include/node")
+        assert(out.paths.lib == nil)
+    end)
+    with_paths("linux", {}, function()
+        assert(PLUGIN:Paths({ path = root }) == nil)
+    end)
+    with_paths("windows", { [header] = true }, function()
+        assert(PLUGIN:Paths({ path = root }) == nil)
     end)
 end)
 os.remove(lts_cache_file)

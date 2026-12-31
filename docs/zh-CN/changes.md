@@ -6,6 +6,10 @@
 
 ## 未发布
 
+- `vfox include-path nodejs` 现在会在 Linux 和 macOS 上存在 `node_version.h` 时打印
+  `<path>/include/node`，方便原生扩展使用自带的 Node-API 头文件编译。Windows 上不报告
+  include 目录，所有平台都不报告 `lib` 目录
+  （[#71](https://github.com/version-fox/vfox-nodejs/issues/71)）。
 - 链接目录里的 Node.js 版本变了，`vfox doctor` 会给出提示。Windows 安装没有可用的版本头文件时，会比较 `node.exe` 的大小以及能读到的 PE 构建时间戳。见 [managers.md](managers.md)（[#57](https://github.com/version-fox/vfox-nodejs/issues/57)）。
 - `vfox link --detect nodejs` 现在除了 `node`，还能找到通过 Homebrew 安装的 `node@22`、`node@24` 等带版本号的配方。见 [managers.md](managers.md#homebrew)（[#56](https://github.com/version-fox/vfox-nodejs/issues/56)）。
 - 在安装了 `musl-tools` 的 glibc Linux 系统上，如果系统的 `/usr/bin/getconf` 确认使用 glibc，`vfox install` 仍会选择 glibc 构建。0.5.6 会因为找到额外的 musl 加载器而选择 musl 构建。见 [musl.md](musl.md#检测与覆盖)（[#54](https://github.com/version-fox/vfox-nodejs/issues/54)，[#64](https://github.com/version-fox/vfox-nodejs/pull/64)）。
