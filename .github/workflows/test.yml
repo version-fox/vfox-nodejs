@@ -35,3 +35,78 @@ jobs:
           cache: false
       - name: Test Node.js hooks with vfox's Lua interpreter
         run: go run github.com/yuin/gopher-lua/cmd/glua@v1.1.1 tests/hooks_test.lua
+
+  include-path:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            asset: linux_x86_64.tar.gz
+            sha256: d8a103937b0f883d1ea629da7554e5761b2f55445bb4eccdfebb31f1c1cde159
+          - runner: windows-latest
+            asset: windows_x86_64.zip
+            sha256: 1066032b873911e01b43cb7c2b67b1941f146662267cb7d1442ce6dac34e9b77
+          - runner: macos-15
+            asset: macos_aarch64.tar.gz
+            sha256: 69eb342c4cddddfd57c24f70e36da72eb42746e8419ba155e2499019198d35a9
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify vfox include-path nodejs
+        shell: python
+        env:
+          VFOX_ASSET: ${{ matrix.asset }}
+          VFOX_SHA256: ${{ matrix.sha256 }}
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import tempfile
+          import urllib.request
+          from zipfile import ZipFile
+
+          def check_include_path(work):
+              archive = work / f"vfox_1.1.1_{os.environ['VFOX_ASSET']}"
+              url = f"https://github.com/version-fox/vfox/releases/download/v1.1.1/{archive.name}"
+              with urllib.request.urlopen(url, timeout=60) as response:
+                  archive.write_bytes(response.read())
+              if hashlib.sha256(archive.read_bytes()).hexdigest() != os.environ["VFOX_SHA256"]:
+                  raise RuntimeError(f"Checksum mismatch for {archive.name}")
+              shutil.unpack_archive(str(archive), str(work / "release"))
+              windows = os.name == "nt"
+              vfox = next((work / "release").rglob("vfox.exe" if windows else "vfox"))
+              home = work / "home"
+              home.mkdir()
+              os.environ["USERPROFILE" if windows else "HOME"] = str(home)
+              os.environ["VFOX_HOME"] = str(work / "vfox-home")
+
+              plugin = work / "nodejs.zip"
+              with ZipFile(plugin, "w") as bundle:
+                  bundle.write("metadata.lua")
+                  for directory in ("hooks", "lib"):
+                      for file in Path(directory).rglob("*.lua"):
+                          bundle.write(file)
+              sdk = "nodejs@24.12.0"
+              subprocess.run([vfox, "add", "--source", plugin], check=True)
+              subprocess.run([vfox, "install", "-y", sdk], check=True)
+              res = subprocess.run([vfox, "include-path", sdk], text=True, capture_output=True)
+              if windows:
+                  assert res.returncode != 0, res.stdout + res.stderr
+                  return
+              assert res.returncode == 0, res.stdout + res.stderr
+              inc = Path(res.stdout.strip())
+              assert (inc / "node_api.h").is_file(), f"node_api.h missing in {inc}"
+              addon = work / "addon.c"
+              addon.write_text("#include <node_api.h>\nint dummy(void) { return 0; }\n")
+              out = work / "addon.o"
+              subprocess.run(["cc", f"-I{inc}", "-fPIC", "-c", str(addon), "-o", str(out)], check=True)
+              assert out.is_file()
+
+          with tempfile.TemporaryDirectory() as directory:
+              check_include_path(Path(directory))

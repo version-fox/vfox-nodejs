@@ -8,6 +8,11 @@ pull requests.
 
 ## Unreleased
 
+- `vfox include-path nodejs` now prints `<path>/include/node` on Linux and
+  macOS when `node_version.h` is present, so native addons can compile against
+  the bundled Node-API headers. On Windows no include directory is reported,
+  and no `lib` directory is reported on any platform.
+  ([#71](https://github.com/version-fox/vfox-nodejs/issues/71)).
 - `vfox doctor` reports a change of Node.js release in a linked directory.
   For Windows installs without a usable version header, it compares the
   size of `node.exe` and its PE build timestamp when available. See [managers.md](managers.md)

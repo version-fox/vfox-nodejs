@@ -14,6 +14,7 @@ hooks/pre_use.lua               vfox use：把 24 或 24.21 映射到已安装�
 hooks/parse_legacy_file.lua     .nvmrc 和 .node-version
 hooks/detect.lua                vfox link --detect：本机上的 nvm、mise、asdf、Homebrew 和 winget 安装
 hooks/fingerprint.lua           vfox doctor：不运行 node 就能识别版本
+hooks/paths.lua                 vfox include-path：在 Linux 和 macOS 上报告 include/node
 lib/util.lua                    镜像 URL 与下载请求头、musl 检测与缺失的库、运行命令、版本比较与匹配、简写、PATH 探测、vfox 版本检查、插件学到的 LTS 版本线
 .lts-cache                      不在仓库里：插件学到的 LTS 版本线，写在插件旁边
 tests/hooks_test.lua            离线的钩子测试
@@ -35,12 +36,17 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 | 已挂载到 Shell，`cd` 进有 `.nvmrc` 的目录 | `ParseLegacyFile`，然后是 `EnvKeys` |
 | `vfox uninstall nodejs@24.21.0` | 无，名字必须精确 |
 | `vfox link --detect nodejs` | `Detect` |
+| `vfox include-path nodejs` | `Paths`（未发布） |
 
 vfox 记录安装或链接时会调用 `Fingerprint`，之后检查时还会调用它。
 它从 `include/node/node_version.h` 的前 8 KiB 读取版本号。在 Windows 上没有可用的头文件时，
 它会记录 `node.exe` 的大小。如果能从文件的前 4 KiB 读到 PE 头中的构建时间戳，也会一并记录，
 这样就能区分文件大小相同但时间戳不同的补丁版本。没有可用的信息时返回 `nil`。
 全局安装的包不影响检查结果。
+
+`Paths`（未发布）会在 Linux 和 macOS 上该目录存在 `node_version.h` 时返回
+`{ paths = { include = ctx.path .. "/include/node" } }`。Windows 上返回 `nil`
+（Windows 发行包不自带头文件），也不返回 `lib`（`lib` 存放的是 `node_modules`，而不是链接库）。
 
 几条容易踩坑的约定：
 

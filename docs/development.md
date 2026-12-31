@@ -14,6 +14,7 @@ hooks/pre_use.lua               vfox use: map 24 or 24.21 to an installed releas
 hooks/parse_legacy_file.lua     .nvmrc and .node-version
 hooks/detect.lua                vfox link --detect: the nvm, mise, asdf, Homebrew and winget installs on this machine
 hooks/fingerprint.lua           vfox doctor: identify the release without running node
+hooks/paths.lua                 vfox include-path: report include/node on Linux and macOS
 lib/util.lua                    mirror URL and download headers, musl detection and missing libraries, running a command, version comparison and matching, shorthands, PATH probe, vfox version check, the LTS lines the plugin learned
 .lts-cache                      not in the repository: what the plugin learned about LTS lines, written next to it
 tests/hooks_test.lua            offline hook tests
@@ -40,6 +41,7 @@ loaded with `require("util")`.
 | a shell hook, `cd` into a directory with `.nvmrc` | `ParseLegacyFile`, then `EnvKeys` |
 | `vfox uninstall nodejs@24.21.0` | none, the name has to be exact |
 | `vfox link --detect nodejs` | `Detect` |
+| `vfox include-path nodejs` | `Paths` (Unreleased) |
 
 `Fingerprint` runs when vfox records an install or link and when it checks it
 later. It reads the version from the first 8 KiB of `include/node/node_version.h`.
@@ -47,6 +49,11 @@ On Windows without a usable header it records the size of `node.exe` and, if
 present in the first 4 KiB, the PE build timestamp. This distinguishes patch
 releases that have the same size but different timestamps. The hook returns
 `nil` without usable facts. Global packages play no part in the check.
+
+`Paths` (Unreleased) returns `{ paths = { include = ctx.path .. "/include/node" } }`
+on Linux and macOS when `node_version.h` is present in that folder. It returns
+`nil` on Windows (the Windows release archives ship no headers) and omits `lib`
+(`lib` holds `node_modules`, not link libraries).
 
 A few contracts that cost time to find:
 

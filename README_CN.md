@@ -72,6 +72,10 @@ Node.js 为 Linux（x64、arm64、ppc64le、s390x）、macOS（x64 和 arm64）�
 
 用 `npm install -g` 安装的包属于当时正在使用的那个 Node.js 版本，其他版本里没有它们。Node.js 25 及以后的版本不自带 Corepack。见 [docs/zh-CN/npm.md](docs/zh-CN/npm.md)。
 
+## 原生头文件（未发布）
+
+在 Linux 和 macOS 上，存在 `node_version.h` 时 `vfox include-path nodejs` 会打印 `<path>/include/node`（用于编译 Node-API 原生扩展）。Windows 压缩包不自带头文件，所有平台都不报告 `lib` 目录。见 [docs/zh-CN/development.md](docs/zh-CN/development.md#一条命令会执行什么)。
+
 ## 镜像
 
 设置 `VFOX_NODEJS_MIRROR` 即可使用 `nodejs.org/dist` 的镜像，例如 `https://npmmirror.com/mirrors/node`。详细说明和检查过的镜像见 [docs/zh-CN/mirror.md](docs/zh-CN/mirror.md)。
