@@ -53,7 +53,8 @@ keeps listing the npm that the release came with.
 `nodejs@24.12.0 has changed since vfox installed it (npm: 11.6.2 -> 10.9.9)`:
 the release no longer holds the npm it came with. Releases installed before the
 plugin recorded the npm version are not reported, because their receipts have
-no `npm` fact.
+no `npm` fact. Unreleased: release 0.5.6 does not record the npm version, so
+`vfox doctor` does not report a replaced npm.
 
 If you replaced npm on purpose, keep it and silence the notice for that release
 in `config.yaml`:

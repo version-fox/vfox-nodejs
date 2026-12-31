@@ -1224,11 +1224,32 @@ test("fingerprint records the npm that came with the release", function()
     -- macOS keeps the same layout.
     facts = fingerprint("darwin", files).facts
     assert(facts.npm == "11.6.2", tostring(facts.npm))
-    -- The Windows zip puts node_modules at the root of the installation.
+    -- The Windows zip puts node_modules at the root of the installation. Drop
+    -- the Unix file so that reading the wrong path cannot pass.
+    files["Node SDK/lib/node_modules/npm/package.json"] = nil
     files["Node SDK/node.exe"] = "MZ"
     files["Node SDK/node_modules/npm/package.json"] = '{"name":"npm","version":"11.6.2"}'
     facts = fingerprint("windows", files).facts
     assert(facts.npm == "11.6.2", tostring(facts.npm))
+end)
+test("fingerprint skips braces and commas inside nested strings", function()
+    local header = [[
+#define NODE_MAJOR_VERSION 24
+#define NODE_MINOR_VERSION 12
+#define NODE_PATCH_VERSION 0
+]]
+    local package = "Node SDK/lib/node_modules/npm/package.json"
+    for _, content in ipairs({
+        '{"a":{"b":"}"},"version":"1.0.0"}',
+        '{"a":["x","y,z","]"],"version":"1.0.0"}',
+        '{"a":{"b":"\\"}\\"","c":"{"},"version":"1.0.0"}',
+    }) do
+        local facts = fingerprint("linux", {
+            ["Node SDK/include/node/node_version.h"] = header,
+            [package] = content,
+        }).facts
+        assert(facts.npm == "1.0.0", content .. " -> " .. tostring(facts.npm))
+    end
 end)
 test("fingerprint leaves npm out when the file is missing or has no version", function()
     local header = [[

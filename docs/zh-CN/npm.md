@@ -35,7 +35,7 @@ $                                  # 没有输出：22.23.3 里没有 semver
 
 `npm install -g npm@latest` 会替换正在使用的那个版本里的 npm，并且只替换这一个。24.21.0 自带 npm 11.19.0，在它上面执行 `npm install -g npm@10` 之后，`npm -v` 是 10.9.9，而其他版本的 npm 都不变。`vfox search` 列出的仍然是该版本自带的 npm。
 
-`vfox doctor` 会把这一变化报告为该版本的 `sdk.drift`，例如 `nodejs@24.12.0 has changed since vfox installed it (npm: 11.6.2 -> 10.9.9)`：这个版本里的 npm 已经不是它自带的那一个了。安装时还没有记录 npm 版本的旧版本不会被报告，因为它们的回执里没有 `npm` 这项事实。
+`vfox doctor` 会把这一变化报告为该版本的 `sdk.drift`，例如 `nodejs@24.12.0 has changed since vfox installed it (npm: 11.6.2 -> 10.9.9)`：这个版本里的 npm 已经不是它自带的那一个了。安装时还没有记录 npm 版本的旧版本不会被报告，因为它们的回执里没有 `npm` 这项事实。未发布：0.5.6 不记录 npm 版本，因此 `vfox doctor` 不会报告被替换的 npm。
 
 如果是有意替换 npm，可以在 `config.yaml` 里为这个版本屏蔽该提示：
 

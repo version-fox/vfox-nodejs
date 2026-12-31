@@ -62,15 +62,18 @@ digits, `.`, `_`, `+` and `-`, and must not be `latest`.
 
 Unreleased: release 0.5.6 misses upgrades that leave the directory in place.
 For new links, `vfox doctor nodejs@22.24.0` (use the name you linked) reports
-`sdk.drift` if the release in `include/node/node_version.h` changes. On Linux
-and macOS, installations without a readable version in that header are not
-checked. On Windows, vfox falls back to the size of `node.exe` and the build
-timestamp in its PE header when available. Two builds with the same values
-look alike. The notice leaves the link as it is.
+`sdk.drift` if the release in `include/node/node_version.h` or the top-level
+version of the bundled npm (`lib/node_modules/npm/package.json`, on Windows
+`node_modules/npm/package.json`) changes. On Linux and macOS, an installation
+without a readable version in that header is still checked for npm. On
+Windows, vfox falls back to the size of `node.exe` and the build timestamp in
+its PE header when available. Two builds with the same values look alike. The
+notice leaves the link as it is; a replaced npm in a linked install is
+reported as a notice (info), since vfox does not own the installation.
 
 To record these values for an existing link, run
 `vfox link --force nodejs@<name> <dir>` with its name and installation
-directory. `vfox link --detect nodejs` skips existing links, even with
+directory; this records the release and npm version the directory holds now. `vfox link --detect nodejs` skips existing links, even with
 `--force`. See [changes.md](changes.md).
 
 ## mise
