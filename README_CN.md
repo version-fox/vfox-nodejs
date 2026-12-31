@@ -70,7 +70,7 @@ Node.js 为 Linux（x64、arm64、ppc64le、s390x）、macOS（x64 和 arm64）�
 
 ## npm 与全局包
 
-用 `npm install -g` 安装的包属于当时正在使用的那个 Node.js 版本，其他版本里没有它们。Node.js 25 及以后的版本不自带 Corepack。见 [docs/zh-CN/npm.md](docs/zh-CN/npm.md)。
+用 `npm install -g` 安装的包属于当时正在使用的那个 Node.js 版本，其他版本里没有它们。Node.js 25 及以后的版本不自带 Corepack。替换自带的 npm 会被 `vfox doctor` 报告为 `sdk.drift`。见 [docs/zh-CN/npm.md](docs/zh-CN/npm.md#更新-npm)。
 
 ## 镜像
 

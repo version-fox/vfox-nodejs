@@ -107,7 +107,7 @@ Linux has packages up to 23.11.1. riscv64 and loong64 are not supported.
 
 Packages installed with `npm install -g` belong to the Node.js release that was in
 use, and are gone from the others. Node.js 25 and later does not ship Corepack.
-See [docs/npm.md](docs/npm.md).
+Replacing the bundled npm is reported by `vfox doctor` as `sdk.drift`. See [docs/npm.md](docs/npm.md#updating-npm).
 
 ## Mirror
 

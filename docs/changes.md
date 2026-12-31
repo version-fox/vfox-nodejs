@@ -8,6 +8,7 @@ pull requests.
 
 ## Unreleased
 
+- `vfox doctor` reports `sdk.drift` when `npm install -g npm@...` replaced the npm a Node.js release came with. Receipts written before this change have no `npm` fact and do not start to warn. See [npm.md](npm.md#updating-npm) ([#70](https://github.com/version-fox/vfox-nodejs/issues/70)).
 - `vfox doctor` reports a change of Node.js release in a linked directory.
   For Windows installs without a usable version header, it compares the
   size of `node.exe` and its PE build timestamp when available. See [managers.md](managers.md)

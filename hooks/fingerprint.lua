@@ -51,25 +51,184 @@ local function pe_timestamp(data)
     return tostring(uint32le(data, pe + 8))
 end
 
+--- The string value of a top-level property in a JSON object, or nil when the
+--- text is not an object, the property is missing or its value is not a string.
+--- A "version" inside a dependency or a description does not count. Only this
+--- much of JSON is read, so package.json needs no JSON library loaded on every
+--- `vfox use`.
+local function top_level_string(text, wanted)
+    local len = #text
+
+    local function skip_space(pos)
+        return text:find("[^ \t\r\n]", pos) or len + 1
+    end
+
+    --- Reads the string that starts at pos. Returns the position after its
+    --- closing quote and its value, or nil when it is unterminated.
+    local function read_string(pos)
+        local parts = {}
+        local start = pos + 1
+        pos = pos + 1
+        while pos <= len do
+            local char = text:sub(pos, pos)
+            if char == '"' then
+                parts[#parts + 1] = text:sub(start, pos - 1)
+                return pos + 1, table.concat(parts)
+            elseif char == "\\" then
+                parts[#parts + 1] = text:sub(start, pos - 1)
+                local escaped = text:sub(pos + 1, pos + 1)
+                local simple = ({
+                    ['"'] = '"',
+                    ["\\"] = "\\",
+                    ["/"] = "/",
+                    b = "\b",
+                    f = "\f",
+                    n = "\n",
+                    r = "\r",
+                    t = "\t",
+                })[escaped]
+                if simple then
+                    parts[#parts + 1] = simple
+                    pos = pos + 2
+                else
+                    -- \uXXXX: kept as written; no version uses one.
+                    parts[#parts + 1] = text:sub(pos, pos + 5)
+                    pos = pos + 6
+                end
+                start = pos
+            else
+                pos = pos + 1
+            end
+        end
+        return nil
+    end
+
+    --- Skips a value that is not a string, up to its comma or closing brace.
+    local function skip_value(pos)
+        local depth = 0
+        local in_string = false
+        while pos <= len do
+            local char = text:sub(pos, pos)
+            if in_string then
+                if char == "\\" then
+                    pos = pos + 1
+                elseif char == '"' then
+                    in_string = false
+                end
+            elseif char == '"' then
+                in_string = true
+            elseif char == "{" or char == "[" then
+                depth = depth + 1
+            elseif char == "}" or char == "]" then
+                if depth == 0 then
+                    return pos
+                end
+                depth = depth - 1
+            elseif char == "," and depth == 0 then
+                return pos
+            end
+            pos = pos + 1
+        end
+        return nil
+    end
+
+    local pos = skip_space(1)
+    if text:sub(pos, pos) ~= "{" then
+        return nil
+    end
+    pos = pos + 1
+    while pos <= len do
+        pos = skip_space(pos)
+        if text:sub(pos, pos) ~= '"' then
+            return nil
+        end
+        local key_end, key = read_string(pos)
+        if key_end == nil then
+            return nil
+        end
+        pos = skip_space(key_end)
+        if text:sub(pos, pos) ~= ":" then
+            return nil
+        end
+        pos = skip_space(pos + 1)
+        if text:sub(pos, pos) == '"' then
+            local value_end, value = read_string(pos)
+            if value_end == nil then
+                return nil
+            end
+            if key == wanted then
+                return value
+            end
+            pos = value_end
+        else
+            local next_pos = skip_value(pos)
+            if next_pos == nil then
+                return nil
+            end
+            pos = next_pos
+        end
+        pos = skip_space(pos)
+        if text:sub(pos, pos) == "," then
+            pos = pos + 1
+        else
+            return nil
+        end
+    end
+    return nil
+end
+
+--- The npm that comes with a release names its own version in package.json.
+--- Linux and macOS keep it under lib/node_modules; the Windows zip puts
+--- node_modules at the root. A missing or unreadable file, or one without a
+--- string version, leaves the fact out. vfox compares the facts a receipt
+--- recorded, so receipts from before this fact existed do not start to drift.
+local function npm_version(path)
+    local package = path .. "/lib/node_modules/npm/package.json"
+    if RUNTIME.osType == "windows" then
+        package = path .. "/node_modules/npm/package.json"
+    end
+    local file = io.open(package, "rb")
+    if not file then
+        return nil
+    end
+    local text = file:read(1024 * 1024)
+    file:close()
+    if not text then
+        return nil
+    end
+    local version = top_level_string(text, "version")
+    if version == nil or version == "" then
+        return nil
+    end
+    return version
+end
+
 --- Identify the installed Node.js without running it or inspecting global packages.
 --- @param ctx { path: string }
 function PLUGIN:Fingerprint(ctx)
+    local facts = {}
     local version = release(ctx.path)
     if version then
-        return { facts = { node = version } }
-    end
-
-    -- The Windows MSI ships no header. Patch releases can share a file size.
-    if RUNTIME.osType == "windows" then
+        facts.node = version
+    elseif RUNTIME.osType == "windows" then
+        -- The Windows MSI ships no header. Patch releases can share a file size.
         local exe = io.open(ctx.path .. "/node.exe", "rb")
         if exe then
             local prefix = exe:read(4096)
             local bytes = exe:seek("end")
             exe:close()
             if bytes and bytes > 0 then
-                return { facts = { node_exe_bytes = tostring(bytes), node_exe_timestamp = pe_timestamp(prefix) } }
+                facts.node_exe_bytes = tostring(bytes)
+                facts.node_exe_timestamp = pe_timestamp(prefix)
             end
         end
     end
-    return nil
+    local npm = npm_version(ctx.path)
+    if npm then
+        facts.npm = npm
+    end
+    if next(facts) == nil then
+        return nil
+    end
+    return { facts = facts }
 end
