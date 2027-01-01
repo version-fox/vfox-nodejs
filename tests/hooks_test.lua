@@ -1282,6 +1282,11 @@ test("detect links fnm installations under configured and default data directori
     )
     check("windows", { FNM_DIR = "D:\\Node versions", APPDATA = false }, "D:\\Node versions")
     check("windows", { FNM_DIR = "", APPDATA = "C:\\Roaming" }, "C:\\Roaming\\fnm")
+
+    -- fnm also uses an existing ~/.fnm when its normal data directory is absent.
+    check("linux", { HOME = "/home/u", FNM_DIR = false }, "/home/u/.fnm")
+    check("darwin", { HOME = "/Users/u", FNM_DIR = "" }, "/Users/u/.fnm")
+    check("windows", { USERPROFILE = "C:\\Users\\u", FNM_DIR = false }, "C:\\Users\\u\\.fnm")
 end)
 test("detect links Scoop releases and skips current even when it comes first", function()
     RUNTIME = { osType = "windows", archType = "amd64" }

@@ -163,6 +163,8 @@ vfox use nodejs@22.14.0
 如果 `XDG_DATA_HOME` 也没有设置或值为空，就查找 `~/.local/share/fnm`。
 macOS 上还会检查旧版使用的 `~/Library/Application Support/fnm`。
 Windows 上的默认目录是 `%APPDATA%\fnm`。
+如果 `FNM_DIR` 未设置或为空，三个平台还会检查 fnm 旧安装目录 `~/.fnm`
+（Windows 上为 `%USERPROFILE%\.fnm`）。
 
 ## Scoop
 

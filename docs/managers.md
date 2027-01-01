@@ -181,6 +181,8 @@ When `FNM_DIR` is empty or unset, the plugin looks in `$XDG_DATA_HOME/fnm`
 or, if `XDG_DATA_HOME` is unset or empty, `~/.local/share/fnm` on Linux and
 macOS. On macOS it also checks `~/Library/Application Support/fnm` for
 older installs. On Windows the default is `%APPDATA%\fnm`.
+With `FNM_DIR` empty or unset, all three platforms also check `~/.fnm`
+(`%USERPROFILE%\.fnm` on Windows) for releases kept there by fnm.
 
 ## Scoop
 

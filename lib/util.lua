@@ -614,6 +614,7 @@ function UTIL.detect_roots()
         end
     end
     local fnm = os.getenv("FNM_DIR")
+    local home = UTIL.home_dir()
     if windows then
         local localappdata = os.getenv("LOCALAPPDATA")
         if localappdata ~= nil and localappdata ~= "" then
@@ -629,12 +630,16 @@ function UTIL.detect_roots()
         end
         if fnm ~= nil and fnm ~= "" then
             add(fnm .. "\\node-versions", "fnm")
-        elseif appdata ~= nil and appdata ~= "" then
-            add(appdata .. "\\fnm\\node-versions", "fnm")
+        else
+            if appdata ~= nil and appdata ~= "" then
+                add(appdata .. "\\fnm\\node-versions", "fnm")
+            end
+            if home then
+                add(home .. "\\.fnm\\node-versions", "fnm")
+            end
         end
         local scoop = os.getenv("SCOOP")
         if scoop == nil or scoop == "" then
-            local home = UTIL.home_dir()
             scoop = home and (home .. "\\scoop")
         end
         if scoop then
@@ -642,7 +647,6 @@ function UTIL.detect_roots()
             add(scoop .. "\\apps\\nodejs-lts", "scoop")
         end
     else
-        local home = UTIL.home_dir()
         if home ~= nil then
             add(home .. "/.nvm/versions/node", "nvm")
             local mise_data = os.getenv("MISE_DATA_DIR")
@@ -666,6 +670,9 @@ function UTIL.detect_roots()
                 add(data .. "/fnm/node-versions", "fnm")
             elseif home then
                 add(home .. "/.local/share/fnm/node-versions", "fnm")
+            end
+            if home then
+                add(home .. "/.fnm/node-versions", "fnm")
             end
             if home and RUNTIME and RUNTIME.osType == "darwin" then
                 -- Older fnm installs used Apple's data directory before switching to XDG.
