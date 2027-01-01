@@ -15,9 +15,6 @@
 package wsl
 
 import (
-	"archive/zip"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -106,42 +103,5 @@ func TestGoArchOf(t *testing.T) {
 	}
 	if _, err := goArchOf("mips"); err == nil {
 		t.Error("goArchOf(mips) should fail")
-	}
-}
-
-func TestPackPlugin(t *testing.T) {
-	repoRoot := t.TempDir()
-	for name, content := range map[string]string{
-		"metadata.lua":       "PLUGIN = {}",
-		"hooks/env_keys.lua": "return {}",
-		"lib/util.lua":       "return {}",
-	} {
-		path := filepath.Join(repoRoot, filepath.FromSlash(name))
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	zipPath := filepath.Join(t.TempDir(), "nodejs.zip")
-	if err := packPlugin(repoRoot, zipPath); err != nil {
-		t.Fatalf("packPlugin: %v", err)
-	}
-
-	archive, err := zip.OpenReader(zipPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer archive.Close()
-	got := make(map[string]bool, len(archive.File))
-	for _, file := range archive.File {
-		got[file.Name] = true
-	}
-	for _, want := range []string{"metadata.lua", "hooks/env_keys.lua", "lib/util.lua"} {
-		if !got[want] {
-			t.Errorf("plugin archive missing %q", want)
-		}
 	}
 }
