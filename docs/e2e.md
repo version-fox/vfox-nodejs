@@ -26,9 +26,13 @@ v2026.12.22 and vfox 1.1.1. Each test starts with a fresh home directory.
   `vfox link --detect nodejs -y` links the full version directory. A moving
   alias such as `latest` fails this check. The test then verifies the version
   and executable path under `vfox exec`.
+- `TestVfoxLinksManagerLayouts` copies the host's Node.js executable into
+  fnm's directory layout and, on Windows, the layouts of Scoop's `nodejs`
+  and `nodejs-lts`. It checks the link target and the binary that `vfox exec`
+  runs in each case. These checks need neither fnm nor Scoop.
 
-To run both tests locally, put mise v2026.12.22 and the Go install directory
-for binaries on `PATH`. From the repository root, run
+To run these tests locally, put Node.js, mise v2026.12.22 and the Go install
+directory for binaries on `PATH`. From the repository root, run
 
 ```bash
 go install github.com/version-fox/vfox@v1.1.1

@@ -613,6 +613,7 @@ function UTIL.detect_roots()
             table.insert(roots, { dir = dir, source = source })
         end
     end
+    local fnm = os.getenv("FNM_DIR")
     if windows then
         local localappdata = os.getenv("LOCALAPPDATA")
         if localappdata ~= nil and localappdata ~= "" then
@@ -625,6 +626,20 @@ function UTIL.detect_roots()
         local nvm_home = os.getenv("NVM_HOME")
         if nvm_home ~= nil and nvm_home ~= "" then
             add(nvm_home, "nvm")
+        end
+        if fnm ~= nil and fnm ~= "" then
+            add(fnm .. "\\node-versions", "fnm")
+        elseif appdata ~= nil and appdata ~= "" then
+            add(appdata .. "\\fnm\\node-versions", "fnm")
+        end
+        local scoop = os.getenv("SCOOP")
+        if scoop == nil or scoop == "" then
+            local home = UTIL.home_dir()
+            scoop = home and (home .. "\\scoop")
+        end
+        if scoop then
+            add(scoop .. "\\apps\\nodejs", "scoop")
+            add(scoop .. "\\apps\\nodejs-lts", "scoop")
         end
     else
         local home = UTIL.home_dir()
@@ -641,6 +656,20 @@ function UTIL.detect_roots()
                 add(asdf_data .. "/installs/nodejs", "asdf")
             else
                 add(home .. "/.asdf/installs/nodejs", "asdf")
+            end
+        end
+        if fnm ~= nil and fnm ~= "" then
+            add(fnm .. "/node-versions", "fnm")
+        else
+            local data = os.getenv("XDG_DATA_HOME")
+            if data ~= nil and data ~= "" then
+                add(data .. "/fnm/node-versions", "fnm")
+            elseif home then
+                add(home .. "/.local/share/fnm/node-versions", "fnm")
+            end
+            if home and RUNTIME and RUNTIME.osType == "darwin" then
+                -- Older fnm installs used Apple's data directory before switching to XDG.
+                add(home .. "/Library/Application Support/fnm/node-versions", "fnm")
             end
         end
         local cellars = { "/opt/homebrew/Cellar", "/usr/local/Cellar", "/home/linuxbrew/.linuxbrew/Cellar" }
@@ -719,9 +748,18 @@ function UTIL.detect_nodejs()
     for _, root in ipairs(UTIL.detect_roots()) do
         local sep = windows and "\\" or "/"
         for _, name in ipairs(UTIL.list_dir(root.dir)) do
-            -- mise moves aliases like 22 and latest when a newer release is installed.
-            if root.source ~= "mise" or UTIL.is_semver_simple(name) then
-                consider(root.dir .. sep .. name, root.source)
+            local dir = root.dir .. sep .. name
+            if root.source == "fnm" then
+                if name:match("^v%d+%.%d+%.%d+$") then
+                    consider(dir .. sep .. "installation", root.source)
+                end
+            elseif root.source == "mise" or root.source == "scoop" then
+                -- Skip moving aliases such as mise's 22 and latest or Scoop's current.
+                if UTIL.is_semver_simple(name) then
+                    consider(dir, root.source)
+                end
+            else
+                consider(dir, root.source)
             end
         end
     end

@@ -14,11 +14,10 @@
 
 local util = require("util")
 --- Find the Node.js installs on this machine that vfox did not install, so
---- that `vfox link --detect nodejs` can link them: the nvm, mise, asdf and
---- Homebrew Cellar directories with a working `node` in them, and the winget
---- directory on Windows. Each entry carries the plain release number the
---- binary reports, and vfox skips what is installed or linked already.
---- Shims report nothing stable and are skipped.
+--- that `vfox link --detect nodejs` can link them. Check nvm, mise, asdf,
+--- fnm and Homebrew, plus Scoop and winget on Windows. Each entry carries
+--- the plain release number the binary reports. vfox skips what is already
+--- installed or linked. Shims report nothing stable and are skipped.
 --- @param ctx table Context information (unused)
 function PLUGIN:Detect(ctx)
     return util.detect_nodejs()

@@ -6,6 +6,8 @@
 
 ## 未发布
 
+- `vfox link --detect nodejs` 能找到 Linux、macOS 和 Windows 上由 fnm 安装的版本，以及 Windows 上由 Scoop 安装的 `nodejs` 和 `nodejs-lts`。链接指向具体的版本目录，升级时不会跟着 Scoop 的 `current` 改指向。见 [managers.md](managers.md#fnm)（[#69](https://github.com/version-fox/vfox-nodejs/issues/69)）。
+
 - CI 现在会在 Linux、macOS 和 Windows 上验证 mise 能否通过本插件安装 Node.js，以及 vfox 能否链接由 mise 安装的 Node.js。见 [e2e.md](e2e.md#mise)（[#72](https://github.com/version-fox/vfox-nodejs/issues/72)）。
 
 - 链接目录里的 Node.js 版本变了，`vfox doctor` 会给出提示。Windows 安装没有可用的版本头文件时，会比较 `node.exe` 的大小以及能读到的 PE 构建时间戳。见 [managers.md](managers.md)（[#57](https://github.com/version-fox/vfox-nodejs/issues/57)）。
