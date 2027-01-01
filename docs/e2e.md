@@ -11,6 +11,31 @@ reproduces it locally. On Windows it runs from the host through
 `tests/e2e/windows/run.ps1`, since dev containers cannot host Windows
 container images (see below).
 
+## mise
+
+On pull requests and pushes to `main`, the **Test Plugin** workflow runs
+the `mise` job directly on Linux, macOS and Windows. It uses mise
+v2026.12.22 and vfox 1.1.1. Each test starts with a fresh home directory.
+
+- `mise plugins link` registers the checkout as `vfox-nodejs-ci` so that
+  `mise use` installs Node.js 24.11.0 through this plugin. The test checks
+  the backend, the directory under `installs/vfox-nodejs-ci` and the version
+  and executable path reported by Node.js under `mise exec`.
+- The second test picks a Node.js 22 release the plugin did not find on the
+  runner and installs it with mise's built-in `node` backend. It checks that
+  `vfox link --detect nodejs -y` links the full version directory. A moving
+  alias such as `latest` fails this check. The test then verifies the version
+  and executable path under `vfox exec`.
+
+To run both tests locally, put mise v2026.12.22 and the Go install directory
+for binaries on `PATH`. From the repository root, run
+
+```bash
+go install github.com/version-fox/vfox@v1.1.1
+cd tests/e2e
+go test -v -count=1 -timeout=8m ./mise
+```
+
 ## Dev container
 
 `.devcontainer/` opens a Linux development environment that works on all four

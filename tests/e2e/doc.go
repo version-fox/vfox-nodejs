@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package e2e is the single Go module root of the container E2E suites.
+// Package e2e is the Go module root of the Node.js E2E suites.
 //
 // This directory holds no test logic, only the module definition
 // (go.mod/go.sum) and the orchestration files; the code is split by
@@ -24,6 +24,8 @@
 //     through the repository dev container (.devcontainer/, see docs/e2e.md);
 //   - windows: the Windows container suite (pwsh-driven), run on a Windows
 //     host via tests/e2e/windows/run.ps1.
+//   - mise: Node.js installation and detection with mise on Linux, macOS
+//     and Windows, directly on the host.
 //   - wsl: the WSL suite (bash-driven through wsl.exe, no containers),
 //     run on a windows-2025 host with an installed distro; it reproduces
 //     https://github.com/version-fox/vfox-nodejs/issues/32.

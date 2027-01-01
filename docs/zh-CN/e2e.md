@@ -4,6 +4,21 @@
 
 离线的 Lua 钩子测试（`tests/hooks_test.lua`）在 **Test Plugin** 工作流里运行。端到端套件在容器里针对真实的 vfox 运行，覆盖 Linux 和 Windows；每个 `vfox` x `mirror` 组合都有自己的一次性容器。在 Linux 上，CI 直接在标准 runner 上运行这套测试（Docker 加 `actions/setup-go` 提供的 Go），仓库的开发容器在本地复现的就是这一环境。在 Windows 上，测试通过 `tests/e2e/windows/run.ps1` 从宿主运行，因为开发容器无法承载 Windows 容器镜像（见下文）。
 
+## mise
+
+每次提交拉取请求或向 `main` 推送时，**Test Plugin** 工作流的 `mise` 任务都会直接在 Linux、macOS 和 Windows 宿主上运行。任务使用 mise v2026.12.22 和 vfox 1.1.1，每个测试都使用独立的临时主目录。
+
+- `mise plugins link` 将当前检出的插件注册为 `vfox-nodejs-ci`，让 `mise use` 通过这个插件安装 Node.js 24.11.0。测试检查使用的后端、`installs/vfox-nodejs-ci` 下的安装目录，以及通过 `mise exec` 运行的 Node.js 报告的版本和可执行文件路径。
+- 第二个测试从 Node.js 22 系列中挑选一个插件在宿主上没有检测到的版本，通过 mise 内置的 `node` 后端安装。测试检查 `vfox link --detect nodejs -y` 链接的目录名是否为完整版本号。如果链接指向 `latest` 等会变化的别名，测试就会失败。最后用 `vfox exec` 核对版本和可执行文件路径。
+
+要在本地运行这两个测试，请将 mise v2026.12.22 和 Go 安装可执行文件的目录加入 `PATH`，然后在仓库根目录执行以下命令。
+
+```bash
+go install github.com/version-fox/vfox@v1.1.1
+cd tests/e2e
+go test -v -count=1 -timeout=8m ./mise
+```
+
 ## 开发容器
 
 `.devcontainer/` 提供一个 Linux 开发环境，在四种宿主平台上都能用：

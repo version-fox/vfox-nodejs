@@ -15,10 +15,8 @@
 package wsl
 
 import (
-	"archive/zip"
 	"context"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -173,7 +171,7 @@ func stagePlugin(ctx context.Context, t *testing.T, s slot) {
 	repoRoot := filepath.Join(here, "..", "..", "..")
 
 	zipPath := filepath.Join(t.TempDir(), "nodejs.zip")
-	require.NoError(t, packPlugin(repoRoot, zipPath))
+	require.NoError(t, common.PackPlugin(repoRoot, zipPath))
 
 	// The host checkout reaches the distro through the 9P mount; wslpath
 	// converts the Windows path (drive letter included) for the cp call.
@@ -184,55 +182,6 @@ func stagePlugin(ctx context.Context, t *testing.T, s slot) {
 	execOK(ctx, t, fmt.Sprintf("mkdir --parents %q && cp %q %q/nodejs.zip", work, wslPath, work), s.env()...)
 	execOK(ctx, t, fmt.Sprintf("vfox add nodejs --source %q/nodejs.zip", work), s.env()...)
 	t.Logf("PASS staged local nodejs plugin for slot %s", s.slug)
-}
-
-// packPlugin zips metadata.lua, hooks and lib from repoRoot into zipPath.
-func packPlugin(repoRoot, zipPath string) error {
-	entries := []string{filepath.Join(repoRoot, "metadata.lua")}
-	for _, dir := range []string{"hooks", "lib"} {
-		found, err := filepath.Glob(filepath.Join(repoRoot, dir, "*"))
-		if err != nil {
-			return err
-		}
-		entries = append(entries, found...)
-	}
-	out, err := os.Create(zipPath)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-	w := zip.NewWriter(out)
-	defer w.Close()
-	for _, abs := range entries {
-		info, err := os.Stat(abs)
-		if err != nil {
-			return err
-		}
-		if info.IsDir() {
-			continue
-		}
-		rel, err := filepath.Rel(repoRoot, abs)
-		if err != nil {
-			return err
-		}
-		name := filepath.ToSlash(rel)
-		fw, err := w.Create(name)
-		if err != nil {
-			return err
-		}
-		fr, err := os.Open(abs)
-		if err != nil {
-			return err
-		}
-		if _, err := io.Copy(fw, fr); err != nil {
-			_ = fr.Close()
-			return err
-		}
-		if err := fr.Close(); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // checkMirrorReachable fails fast when the mirror does not serve the version

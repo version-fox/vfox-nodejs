@@ -8,6 +8,11 @@ pull requests.
 
 ## Unreleased
 
+- CI now checks that mise can install Node.js through this plugin and that
+  vfox can link Node.js installed by mise on Linux, macOS and Windows.
+  See [e2e.md](e2e.md#mise)
+  ([#72](https://github.com/version-fox/vfox-nodejs/issues/72)).
+
 - `vfox doctor` reports a change of Node.js release in a linked directory.
   For Windows installs without a usable version header, it compares the
   size of `node.exe` and its PE build timestamp when available. See [managers.md](managers.md)
