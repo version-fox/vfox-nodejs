@@ -33,7 +33,8 @@ func TestVfoxLinksManagerLayouts(t *testing.T) {
 		t.Skip("skip host Node.js checks in short mode")
 	}
 	version := strings.TrimPrefix(run(t, "node", "--version"), "v")
-	node, err := os.ReadFile(run(t, "node", "-p", "process.execPath"))
+	source := run(t, "node", "-p", "process.execPath")
+	node, err := os.ReadFile(source)
 	require.NoError(t, err)
 
 	apps := []string{"fnm"}
@@ -58,6 +59,11 @@ func TestVfoxLinksManagerLayouts(t *testing.T) {
 			}
 			require.NoError(t, os.MkdirAll(filepath.Dir(binary), 0o755))
 			require.NoError(t, os.WriteFile(binary, node, 0o755))
+			if runtime.GOOS == "darwin" {
+				// The runner's node loads libnode via @executable_path/../lib.
+				lib := filepath.Join(filepath.Dir(source), "..", "lib")
+				require.NoError(t, os.Symlink(lib, filepath.Join(root, "lib")))
+			}
 
 			archive := filepath.Join(t.TempDir(), "nodejs.zip")
 			require.NoError(t, common.PackPlugin(repo, archive))
