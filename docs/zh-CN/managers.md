@@ -27,7 +27,12 @@ vfox use nodejs@22.14.0
 它找的是装着可用 `node` 的 nvm、mise、asdf 和 Homebrew Cellar 目录
 （包括 Intel 的 `/usr/local/Cellar/node`），Windows 上还有 winget
 目录，每个都用二进制自己报出的纯版本号命名，所以 `vfox use 22`
-照常用。同一个版本找到两次只链一次，vfox 装过的会跳过。shim、
+照常用。在 Linux 和 macOS 上，nvm 依次搜索
+`$NVM_DIR/versions/node`、`$XDG_CONFIG_HOME/nvm/versions/node`
+和 `~/.nvm/versions/node`。mise 优先搜索 `$MISE_DATA_DIR/installs/node`，
+未设置则搜索 `$XDG_DATA_HOME/mise/installs/node`，再未设置则使用
+`~/.local/share/mise/installs/node`。空变量视为未设置。
+同一个版本找到两次只链一次，vfox 装过的会跳过。shim、
 pnpm 的全局运行时和没有版本化家目录的复制（比如手装的
 `/usr/local/bin/node`）一律不报：那些自己手动链，或者按下面的办法
 把 `PATH` 交给 vfox。
