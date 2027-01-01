@@ -5,8 +5,8 @@
 pnpm has its own page ([pnpm.md](pnpm.md)): `pnpm runtime set node -g`
 puts a second `node` into `$PNPM_HOME/bin`. This page is for the same
 problem from the other managers people commonly have next to vfox:
-mise, asdf, nvm, Scoop, Homebrew and winget (or the official installer, which
-puts `node` in the same place as winget).
+mise, asdf, nvm, fnm, Scoop, Homebrew and winget (or the official installer,
+which puts `node` in the same place as winget).
 
 The symptom is always the same: `vfox use nodejs@<version>` prints
 `Now using`, `vfox current nodejs` agrees, but `node --version` prints
@@ -25,11 +25,11 @@ vfox link --detect nodejs
 vfox use nodejs@22.14.0
 ```
 
-It finds the nvm, mise, asdf and Homebrew Cellar directories with a
-working `node` in them (including Intel's `/usr/local/Cellar/node`),
-and the winget directory on Windows, each under the plain release
-number the binary reports, so `vfox use 22` keeps working. A release
-found twice links once, and what vfox installed already is skipped. It
+It finds working installs in nvm, mise, asdf and the Homebrew Cellar
+(including Intel's `/usr/local/Cellar/node`), plus winget on Windows.
+Unreleased builds also find [fnm](#fnm) and [Scoop](#scoop). Each install
+uses the release number the binary reports, so `vfox use 22` keeps working.
+A release found twice links once, and what vfox installed already is skipped. It
 never reports shims, pnpm's global runtime or copies without a
 versioned home (a manual `/usr/local/bin/node`): link those by hand,
 or hand `PATH` to vfox as below.
@@ -169,7 +169,28 @@ vfox link nodejs@22.14.0 ~/.nvm/versions/node/v22.14.0
 vfox use nodejs@22.14.0
 ```
 
+## fnm
+
+Unreleased. Release 0.5.6 needs a manual link (road B). With fnm, link
+`node-versions/v<version>/installation` under `FNM_DIR`. This is the
+directory that `vfox link --detect nodejs` now finds. If you want vfox to
+manage `PATH`, remove the line that evaluates `fnm env` from your shell
+startup file and open a new shell.
+
+When `FNM_DIR` is empty or unset, the plugin looks in `$XDG_DATA_HOME/fnm`
+or, if `XDG_DATA_HOME` is unset or empty, `~/.local/share/fnm` on Linux and
+macOS. On macOS it also checks `~/Library/Application Support/fnm` for
+older installs. On Windows the default is `%APPDATA%\fnm`.
+With `FNM_DIR` empty or unset, all three platforms also check `~/.fnm`
+(`%USERPROFILE%\.fnm` on Windows) for releases kept there by fnm.
+
 ## Scoop
+
+Unreleased. Release 0.5.6 needs a manual link. On Windows,
+`vfox link --detect nodejs` now looks for `apps\nodejs\<version>` and
+`apps\nodejs-lts\<version>` under `%SCOOP%` (default `%USERPROFILE%\scoop`).
+It skips `current` because that junction moves on upgrade. Keep the linked
+version when cleaning up old releases. Other apps still need a manual link.
 
 Run `scoop list nodejs` and match the app name to the directory under
 `scoop\apps` in the warning. To let vfox own `node`, run

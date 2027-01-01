@@ -88,6 +88,10 @@ LTS 版本线有哪些、怎样安装其中一条，以及 `lts/<codename>` 如�
 
 pnpm 作为包管理器，可以和这个插件并存。不过 pnpm 自己安装的 `node` 可能遮蔽 vfox 的。见 [docs/zh-CN/pnpm.md](docs/zh-CN/pnpm.md)。
 
+## 复用已有安装
+
+运行 `vfox link --detect nodejs`，选择本机已有的 Node.js 版本。未发布的版本还能找到 [fnm](docs/zh-CN/managers.md#fnm) 的安装目录，以及 Windows 上通过 [Scoop](docs/zh-CN/managers.md#scoop) 安装的 `nodejs` 和 `nodejs-lts`。
+
 ## 问题排查
 
 插件打印的各种提示、代理设置，以及 Node.js 的位置，见 [docs/zh-CN/troubleshooting.md](docs/zh-CN/troubleshooting.md)。

@@ -1210,8 +1210,8 @@ test("fingerprint returns no facts without an identifiable installation", functi
     assert(fingerprint("linux", { ["Node SDK/include/node/node_version.h"] = "#define NODE_MAJOR_VERSION 22" }) == nil)
     assert(fingerprint("windows", { ["Node SDK/node.exe"] = "" }) == nil)
 end)
--- Detect lists the installs of nvm, mise, asdf, Homebrew and winget, so
--- that `vfox link --detect nodejs` can link them. Shims are never listed.
+-- Detect lists releases from other managers for `vfox link --detect nodejs`.
+-- Shims are never listed.
 dofile("hooks/detect.lua")
 --- Run Detect with a stubbed home, directory listings, file checks and
 --- `node --version` answers. `env` maps variable names to values, `false`
@@ -1252,6 +1252,66 @@ local function with_detect_fs(env, listing, existing, outputs, fn)
     os.getenv, util.list_dir, util.file_exists, util.capture = saved_getenv, saved_list, saved_exists, saved_capture
     assert(ok, err)
 end
+test("detect links fnm installations under configured and default data directories", function()
+    local function check(osType, env, base)
+        RUNTIME = { osType = osType, archType = "amd64" }
+        local windows = osType == "windows"
+        local sep = windows and "\\" or "/"
+        local versions = base .. sep .. "node-versions"
+        local install = versions .. sep .. "v24.11.0" .. sep .. "installation"
+        local node = install .. (windows and "\\node.exe" or "/bin/node")
+        local listing = { [versions] = { "default", "v24", "v24.11.0", "v23.0.0" } }
+        local existing = { [node] = true }
+        local outputs = { { bin = node, out = "v24.11.0\n", status = 0 } }
+        with_detect_fs(env, listing, existing, outputs, function()
+            local found = PLUGIN:Detect({})
+            assert(#found == 1, "expected one fnm release under " .. base)
+            assert(found[1].path == install, tostring(found[1].path))
+            assert(found[1].version == "24.11.0" and found[1].note == "fnm")
+        end)
+    end
+    check("linux", { HOME = false, FNM_DIR = "/data/fast node" }, "/data/fast node")
+    check("linux", { HOME = false, FNM_DIR = "", XDG_DATA_HOME = "/data" }, "/data/fnm")
+    check("linux", { HOME = "/home/u", FNM_DIR = false, XDG_DATA_HOME = "" }, "/home/u/.local/share/fnm")
+    check("darwin", { FNM_DIR = "/Volumes/Data/fnm" }, "/Volumes/Data/fnm")
+    check("darwin", { HOME = "/Users/u", FNM_DIR = false, XDG_DATA_HOME = false }, "/Users/u/.local/share/fnm")
+    check(
+        "darwin",
+        { HOME = "/Users/u", FNM_DIR = false, XDG_DATA_HOME = false },
+        "/Users/u/Library/Application Support/fnm"
+    )
+    check("windows", { FNM_DIR = "D:\\Node versions", APPDATA = false }, "D:\\Node versions")
+    check("windows", { FNM_DIR = "", APPDATA = "C:\\Roaming" }, "C:\\Roaming\\fnm")
+
+    -- fnm also uses an existing ~/.fnm when its normal data directory is absent.
+    check("linux", { HOME = "/home/u", FNM_DIR = false }, "/home/u/.fnm")
+    check("darwin", { HOME = "/Users/u", FNM_DIR = "" }, "/Users/u/.fnm")
+    check("windows", { USERPROFILE = "C:\\Users\\u", FNM_DIR = false }, "C:\\Users\\u\\.fnm")
+end)
+test("detect links Scoop releases and skips current even when it comes first", function()
+    RUNTIME = { osType = "windows", archType = "amd64" }
+    local function check(env, base)
+        local listing, existing, outputs = {}, {}, {}
+        for app, version in pairs({ nodejs = "25.1.0", ["nodejs-lts"] = "24.11.0" }) do
+            local dir = base .. "\\apps\\" .. app
+            listing[dir] = { "current", version }
+            for _, child in ipairs(listing[dir]) do
+                local node = dir .. "\\" .. child .. "\\node.exe"
+                existing[node] = true
+                outputs[#outputs + 1] = { bin = node, out = "v" .. version .. "\r\n", status = 0 }
+            end
+        end
+        with_detect_fs(env, listing, existing, outputs, function()
+            local found = PLUGIN:Detect({})
+            assert(#found == 2, "expected two Scoop releases under " .. base)
+            assert(found[1].path == base .. "\\apps\\nodejs\\25.1.0", found[1].path)
+            assert(found[2].path == base .. "\\apps\\nodejs-lts\\24.11.0", found[2].path)
+            assert(found[1].note == "scoop" and found[2].note == "scoop")
+        end)
+    end
+    check({ SCOOP = "D:\\My apps", USERPROFILE = false }, "D:\\My apps")
+    check({ SCOOP = "", USERPROFILE = "C:\\Users\\u" }, "C:\\Users\\u\\scoop")
+end)
 test("detect finds versioned Homebrew formulae and ignores similarly named ones", function()
     RUNTIME = { osType = "darwin", archType = "arm64" }
     local cellar = "/opt/homebrew/Cellar"

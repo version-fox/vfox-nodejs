@@ -8,6 +8,12 @@ pull requests.
 
 ## Unreleased
 
+- `vfox link --detect nodejs` finds fnm releases on Linux, macOS and Windows
+  and the Scoop apps `nodejs` and `nodejs-lts` on Windows. It links the
+  version directory and skips Scoop's moving `current` alias.
+  See [managers.md](managers.md#fnm)
+  ([#69](https://github.com/version-fox/vfox-nodejs/issues/69)).
+
 - CI now checks that mise can install Node.js through this plugin and that
   vfox can link Node.js installed by mise on Linux, macOS and Windows.
   See [e2e.md](e2e.md#mise)

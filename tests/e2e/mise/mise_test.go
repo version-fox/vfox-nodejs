@@ -46,7 +46,8 @@ func setup(t *testing.T) (repo, data string) {
 		key, _, _ := strings.Cut(entry, "=")
 		upper := strings.ToUpper(key)
 		if strings.HasPrefix(upper, "MISE_") || strings.HasPrefix(upper, "XDG_") ||
-			strings.HasPrefix(upper, "VFOX_") || upper == "ASDF_DATA_DIR" || upper == "NVM_HOME" {
+			strings.HasPrefix(upper, "VFOX_") || upper == "ASDF_DATA_DIR" || upper == "NVM_HOME" ||
+			upper == "FNM_DIR" || upper == "SCOOP" {
 			// Setenv registers restoration of the original value at cleanup.
 			t.Setenv(key, "")
 			require.NoError(t, os.Unsetenv(key))

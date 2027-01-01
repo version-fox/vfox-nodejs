@@ -10,8 +10,9 @@
 
 - `mise plugins link` 将当前检出的插件注册为 `vfox-nodejs-ci`，让 `mise use` 通过这个插件安装 Node.js 24.11.0。测试检查使用的后端、`installs/vfox-nodejs-ci` 下的安装目录，以及通过 `mise exec` 运行的 Node.js 报告的版本和可执行文件路径。
 - 第二个测试从 Node.js 22 系列中挑选一个插件在宿主上没有检测到的版本，通过 mise 内置的 `node` 后端安装。测试检查 `vfox link --detect nodejs -y` 链接的目录名是否为完整版本号。如果链接指向 `latest` 等会变化的别名，测试就会失败。最后用 `vfox exec` 核对版本和可执行文件路径。
+- `TestVfoxLinksManagerLayouts` 将宿主的 Node.js 可执行文件复制到 fnm 的安装目录结构中，在 Windows 上还会测试 Scoop 的 `nodejs` 和 `nodejs-lts` 目录结构。每次都核对链接目标和 `vfox exec` 实际运行的文件。测试无需安装 fnm 或 Scoop。
 
-要在本地运行这两个测试，请将 mise v2026.12.22 和 Go 安装可执行文件的目录加入 `PATH`，然后在仓库根目录执行以下命令。
+要在本地运行这些测试，请将 Node.js、mise v2026.12.22 和 Go 安装可执行文件的目录加入 `PATH`，然后在仓库根目录执行以下命令。
 
 ```bash
 go install github.com/version-fox/vfox@v1.1.1

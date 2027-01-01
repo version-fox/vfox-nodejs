@@ -4,7 +4,7 @@
 
 pnpm 单独有一页（[pnpm.md](pnpm.md)）：`pnpm runtime set node -g` 会在
 `$PNPM_HOME/bin` 里放进第二个 `node`。这一页处理同样的问题，只是换成
-vfox 旁边常见的其他管理器：mise、asdf、nvm、Scoop、Homebrew，以及 winget
+vfox 旁边常见的其他管理器：mise、asdf、nvm、fnm、Scoop、Homebrew，以及 winget
 （官方安装程序把 `node` 装在和 winget 同一个地方）。
 
 现象总是一样的：`vfox use nodejs@<version>` 打印 `Now using`，
@@ -25,8 +25,9 @@ vfox use nodejs@22.14.0
 ```
 
 它找的是装着可用 `node` 的 nvm、mise、asdf 和 Homebrew Cellar 目录
-（包括 Intel 的 `/usr/local/Cellar/node`），Windows 上还有 winget
-目录，每个都用二进制自己报出的纯版本号命名，所以 `vfox use 22`
+（包括 Intel 的 `/usr/local/Cellar/node`），Windows 上还会查找 winget 目录。
+未发布的版本还能找到 [fnm](#fnm) 和 [Scoop](#scoop) 的安装目录。
+每个都用二进制自己报出的纯版本号命名，所以 `vfox use 22`
 照常用。同一个版本找到两次只链一次，vfox 装过的会跳过。shim、
 pnpm 的全局运行时和没有版本化家目录的复制（比如手装的
 `/usr/local/bin/node`）一律不报：那些自己手动链，或者按下面的办法
@@ -151,7 +152,26 @@ vfox link nodejs@22.14.0 ~/.nvm/versions/node/v22.14.0
 vfox use nodejs@22.14.0
 ```
 
+## fnm
+
+未发布。0.5.6 需要手动链接（路 B）。用 fnm 安装的版本要链接到 `FNM_DIR` 下的
+`node-versions/v<版本号>/installation`，这也是 `vfox link --detect nodejs`
+现在会找到的目录。如果要把 `PATH` 交给 vfox，去掉 shell 启动文件中加载
+`fnm env` 输出的那一行，再打开新的 shell。
+
+没有设置 `FNM_DIR` 或值为空时，Linux 和 macOS 上会查找 `$XDG_DATA_HOME/fnm`。
+如果 `XDG_DATA_HOME` 也没有设置或值为空，就查找 `~/.local/share/fnm`。
+macOS 上还会检查旧版使用的 `~/Library/Application Support/fnm`。
+Windows 上的默认目录是 `%APPDATA%\fnm`。
+如果 `FNM_DIR` 未设置或为空，三个平台还会检查 fnm 旧安装目录 `~/.fnm`
+（Windows 上为 `%USERPROFILE%\.fnm`）。
+
 ## Scoop
+
+未发布。0.5.6 需要手动链接。在 Windows 上，`vfox link --detect nodejs`
+现在会查找 `%SCOOP%`（默认为 `%USERPROFILE%\scoop`）下的 `apps\nodejs\<版本号>`
+和 `apps\nodejs-lts\<版本号>`。升级时 `current` 会指向新版本，因此会跳过它。
+清理旧版本时，记得保留已经链接的目录。其他应用仍需手动链接。
 
 运行 `scoop list nodejs`，对照警告中 `scoop\apps` 下的目录名确定应用名。
 要让 vfox 接管 `node`，用对应的名称运行 `scoop uninstall <应用名>`。

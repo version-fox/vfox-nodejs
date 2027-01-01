@@ -12,7 +12,7 @@ hooks/post_install.lua          musl: fail when node cannot run, such as without
 hooks/env_keys.lua              PATH: bin on Linux and macOS, the install directory on Windows
 hooks/pre_use.lua               vfox use: map 24 or 24.21 to an installed release (and, on vfox before 1.1.0, note a shadowing node)
 hooks/parse_legacy_file.lua     .nvmrc and .node-version
-hooks/detect.lua                vfox link --detect: the nvm, mise, asdf, Homebrew and winget installs on this machine
+hooks/detect.lua                vfox link --detect: local nvm, mise, asdf, fnm, Homebrew, Scoop and winget installs
 hooks/fingerprint.lua           vfox doctor: identify the release without running node
 lib/util.lua                    mirror URL and download headers, musl detection and missing libraries, running a command, version comparison and matching, shorthands, PATH probe, vfox version check, the LTS lines the plugin learned
 .lts-cache                      not in the repository: what the plugin learned about LTS lines, written next to it

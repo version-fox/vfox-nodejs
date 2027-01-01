@@ -138,6 +138,12 @@ See [docs/lts.md](docs/lts.md) for the LTS lines, how to install one and how
 pnpm as a package manager works next to this plugin. A `node` that pnpm installs
 itself can shadow vfox's. See [docs/pnpm.md](docs/pnpm.md).
 
+## Reuse existing installations
+
+Run `vfox link --detect nodejs` to select releases already on your machine.
+Unreleased builds also find [fnm](docs/managers.md#fnm) installations and
+the [Scoop](docs/managers.md#scoop) apps `nodejs` and `nodejs-lts` on Windows.
+
 ## Troubleshooting
 
 See [docs/troubleshooting.md](docs/troubleshooting.md) for the messages the
